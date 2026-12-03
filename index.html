@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Cost Per Wear" />
@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f8f8f9;
       --card: #ffffff;
       --text: #18181b;
       --sub: #71717a;
@@ -30,6 +30,7 @@
       width: 100%;
       max-width: 100vw;
       overflow-x: hidden;
+      overscroll-behavior-x: none;
     }
 
     body {
@@ -39,6 +40,8 @@
       line-height: 1.45;
       font-variant-numeric: tabular-nums;
       margin: 0;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -49,43 +52,42 @@
       scrollbar-width: none;
     }
 
-    /* 挂历上下翻页动画 */
-    @keyframes calendarFlipNext {
+    /* 吃灰预警 TOP 10 左右平滑滑动动画 */
+    @keyframes slideInNext {
       0% {
-        opacity: 0.25;
-        transform: rotateX(-34deg) translateY(-4px);
+        opacity: 0.15;
+        transform: translateX(28px);
       }
       100% {
         opacity: 1;
-        transform: rotateX(0deg) translateY(0);
+        transform: translateX(0);
       }
     }
 
-    @keyframes calendarFlipPrev {
+    @keyframes slideInPrev {
       0% {
-        opacity: 0.25;
-        transform: rotateX(30deg) translateY(4px);
+        opacity: 0.15;
+        transform: translateX(-28px);
       }
       100% {
         opacity: 1;
-        transform: rotateX(0deg) translateY(0);
+        transform: translateX(0);
       }
     }
 
     .calendar-page {
-      transform-origin: top center;
       will-change: transform, opacity;
     }
 
-    .calendar-page.flip-next {
-      animation: calendarFlipNext 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    .calendar-page.slide-next {
+      animation: slideInNext 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .calendar-page.flip-prev {
-      animation: calendarFlipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    .calendar-page.slide-prev {
+      animation: slideInPrev 0.36s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* +1 触觉反馈 */
+    /* +1 触觉微动效 */
     @keyframes tapPop {
       0% { transform: scale(1); }
       40% { transform: scale(0.88); }
@@ -107,84 +109,92 @@
     }
   </style>
 </head>
-<body class="min-h-screen w-full overflow-x-hidden flex justify-center bg-[#f6f7f9]">
+<body class="min-h-screen w-full overflow-x-hidden flex justify-center bg-[#f8f8f9]">
 
-  <!-- 收窄整体容器宽度至 max-w-[420px] -->
-  <div class="w-full max-w-[420px] min-h-screen bg-[#f6f7f9] sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[30px] sm:shadow-xl sm:border sm:border-zinc-200/80 relative pb-24 overflow-x-hidden">
+  <!-- 主容器：窄屏自适应 max-w-[420px] -->
+  <div class="w-full max-w-[420px] min-h-screen bg-[#f8f8f9] sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[30px] sm:shadow-xl sm:border sm:border-zinc-200/80 relative pb-24 overflow-x-hidden">
     <div class="px-3.5 pt-4 pb-3 w-full">
 
-      <!-- 1. 顶部栏：Cost Per Wear + 当前自动检测季节 -->
-      <header class="flex items-baseline justify-between mb-2.5">
-        <h1 class="text-[19px] font-extrabold tracking-tight text-zinc-900">Cost Per Wear</h1>
-        <span id="seasonStatusLabel" class="text-[11px] font-medium text-zinc-400"></span>
+      <!-- 1. 顶部栏：Cost Per Wear + 全局备注切换 + 导出/导入备份 -->
+      <header class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-baseline gap-1.5 min-w-0">
+          <h1 class="text-[18.5px] font-extrabold tracking-tight text-zinc-900 truncate">Cost Per Wear</h1>
+          <span id="seasonStatusLabel" class="text-[10.5px] font-medium text-zinc-400 shrink-0"></span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="toggleNotesBtn" type="button" onclick="toggleGlobalNotes()" class="px-2 py-1 rounded-full text-[11px] font-semibold border transition">
+            显示备注
+          </button>
+          <button type="button" onclick="exportData()" class="px-2 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">
+            导出
+          </button>
+          <button type="button" onclick="document.getElementById('importFile').click()" class="px-2 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">
+            导入
+          </button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
+        </div>
       </header>
 
-      <!-- 非当季自动隐藏提示条 -->
-      <div id="seasonBanner" class="hidden bg-zinc-200/65 text-zinc-600 text-[11.5px] px-3 py-1.5 rounded-xl mb-2.5 items-center justify-between">
-        <span id="hiddenSeasonText" class="truncate pr-2">已自动隐藏 0 件非当季衣物</span>
-        <button id="toggleAllSeasonBtn" type="button" onclick="toggleShowAllSeasons()" class="text-zinc-900 font-semibold underline shrink-0">查看全部</button>
+      <!-- 2. 常驻非当季自动隐藏提示条 -->
+      <div id="seasonBanner" class="hidden bg-zinc-200/70 text-zinc-700 text-[11.5px] px-3 py-1.5 rounded-xl mb-2.5 items-center justify-between">
+        <span id="hiddenSeasonText" class="truncate pr-2">已隐藏 0 件非当季衣物</span>
+        <button id="toggleAllSeasonBtn" type="button" onclick="toggleShowAllSeasons()" class="text-zinc-900 font-semibold underline shrink-0">点击展开</button>
       </div>
 
-      <!-- 2. 智能多维度搜索框（矢量放大镜精确垂直居中，完整输入框） -->
+      <!-- 3. 多维度实时搜索框 -->
       <div class="relative mb-2.5">
         <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
         <input id="searchInput" type="text" placeholder="搜名称、分类、备注、季节..." oninput="handleSearch()" class="w-full h-9 pl-9 pr-8 rounded-xl border border-zinc-200 bg-white text-[13px] text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900 transition" />
-        <button id="searchClear" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center leading-none">✕</button>
+        <button id="searchClear" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center leading-none">×</button>
       </div>
 
-      <!-- 3. 两行等高组合筛选胶囊 -->
-      <div class="flex flex-col gap-1.5 mb-3">
-        <!-- 第一行：状态筛选 -->
-        <div id="filterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" class="pill active shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-zinc-900 text-white border border-zinc-900 transition" data-filter="all" onclick="setFilter('all')">全部</button>
-          <button type="button" class="pill shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition" data-filter="today" onclick="setFilter('today')">今日已穿</button>
-          <button type="button" class="pill shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition" data-filter="frequent" onclick="setFilter('frequent')">常用高频</button>
-          <button type="button" class="pill shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition" data-filter="dusty" onclick="setFilter('dusty')">超过30天未穿</button>
-        </div>
-        <!-- 第二行：左侧可横向滑动的自定义类别 + 右侧固定“通用 / 冬 / 夏”季节按钮（与第一行胶囊等高） -->
-        <div class="flex items-center gap-1.5 w-full min-w-0">
-          <div id="catFilterPills" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-          <span class="w-[1px] h-3.5 bg-zinc-300 shrink-0"></span>
-          <div id="seasonFilterPills" class="flex items-center gap-1 shrink-0"></div>
-        </div>
+      <!-- 4. 两行等高组合筛选胶囊 -->
+      <div id="filterSection" class="flex flex-col gap-1.5 mb-3">
+        <!-- 第一行：季节完整名称筛选 -->
+        <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <!-- 第二行：自定义与预设分类横向滑动筛选 -->
+        <div id="catFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <!-- 4. 双情报条：今日穿搭 + 暖灰单圆点自动/手动跟随翻页挂历 -->
-      <section style="grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.15fr);" class="grid gap-2 mb-3 items-stretch w-full">
-        <!-- 左侧：今日穿搭 -->
-        <div id="todayCard" onclick="setFilter('today')" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
+      <!-- 5. 双情报条：今日穿搭 & 吃灰预警 TOP 10 左右滑动卡片 -->
+      <section style="grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr);" class="grid gap-2 mb-3 items-stretch w-full">
+        <!-- 左侧：今日穿搭卡片 -->
+        <div id="todayCard" onclick="toggleScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
           <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-1">
             <span>今日穿搭</span>
-            <span class="text-zinc-400">筛选 ›</span>
+            <button type="button" onclick="event.stopPropagation(); openCalendarModal()" class="text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/80 px-1.5 py-0.5 rounded-md text-[10.5px] font-semibold transition">日历 ›</button>
           </div>
           <div class="min-w-0">
-            <div id="todayCount" class="text-[16px] font-bold text-zinc-900 leading-tight mb-0.5 truncate">0 件</div>
-            <div id="todayCost" class="text-[11px] font-semibold text-emerald-600 truncate">日均花费 ¥0.00</div>
+            <div class="flex items-baseline justify-between gap-1">
+              <div id="todayCount" class="text-[16px] font-bold text-zinc-900 leading-tight truncate">0 件</div>
+              <div id="todayThumbs" class="flex items-center -space-x-1 shrink-0"></div>
+            </div>
+            <div id="todayCost" class="text-[11px] font-semibold text-emerald-600 truncate mt-0.5">日均 ¥0.00</div>
           </div>
         </div>
 
-        <!-- 右侧：暖灰单圆点挂历式吃灰预警 -->
-        <div id="calendarCard" style="perspective: 700px; touch-action: pan-y;" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs overflow-hidden flex flex-col relative select-none">
+        <!-- 右侧：暖灰单圆点自动/手动左右滑动排行榜 TOP 10（无数字标号） -->
+        <div id="calendarCard" style="touch-action: pan-y;" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs overflow-hidden flex flex-col relative select-none">
           <div class="bg-[#f4f4f5] border-b border-zinc-200/80 text-zinc-700 px-2.5 py-1 text-[11px] font-semibold flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-zinc-500 inline-block"></span>
-              <span>吃灰预警</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-500 inline-block shrink-0"></span>
+              <span class="truncate">吃灰预警</span>
             </div>
-            <div class="flex items-center gap-0.5" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
               <button type="button" title="上一件" onclick="manualStepCalendar(-1)" class="px-1.5 py-0.5 rounded text-zinc-500 hover:bg-zinc-200/80 active:text-zinc-900 text-xs leading-none">‹</button>
               <button type="button" title="下一件" onclick="manualStepCalendar(1)" class="px-1.5 py-0.5 rounded text-zinc-500 hover:bg-zinc-200/80 active:text-zinc-900 text-xs leading-none">›</button>
             </div>
           </div>
 
-          <div id="calendarPage" onclick="handleCalendarClick()" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-center bg-white cursor-pointer">
+          <div id="calendarPage" onclick="handleCalendarClick()" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-center bg-white cursor-pointer overflow-hidden">
             <div id="calContent" class="flex items-center gap-2 min-w-0">
               <div class="w-[32px] h-[32px] rounded-lg bg-zinc-100 flex items-center justify-center text-base shrink-0">✨</div>
               <div class="min-w-0 flex-1">
-                <div class="text-[12px] font-bold text-zinc-900 truncate">暂无吃灰物品</div>
-                <div class="text-[10.5px] text-zinc-500 truncate">利用率很棒</div>
+                <div class="text-[12px] font-bold text-zinc-900 truncate">暂无衣物</div>
+                <div class="text-[10.5px] text-zinc-500 truncate">点击下方添加</div>
               </div>
             </div>
             <div id="calDots" class="flex gap-1 justify-end mt-1.5 h-1"></div>
@@ -192,29 +202,121 @@
         </div>
       </section>
 
-      <!-- 5. 物品列表 -->
+      <!-- 模式状态栏（闲置天数排序提示 / 近期穿搭日程头部） -->
+      <div id="modeHeaderBar" class="hidden mb-2.5"></div>
+
+      <!-- 6. 主展示区域：物品卡片列表 OR 近期穿搭日程流 -->
       <main id="itemList" class="flex flex-col gap-2.5"></main>
     </div>
 
-    <!-- 底部悬浮操作栏（同步收窄至 max-w-[420px]） -->
-    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-3.5 py-2.5 z-20">
-      <div class="max-w-[392px] mx-auto flex items-center justify-between gap-2">
-        <div class="flex gap-1.5">
-          <button type="button" onclick="exportData()" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">导出</button>
-          <button type="button" onclick="document.getElementById('importFile').click()" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">导入</button>
-          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
-        </div>
-        <button type="button" onclick="openModal()" class="flex-1 h-[40px] rounded-xl bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 active:scale-[0.98] transition">+ 添加新物品</button>
+    <!-- 底部悬浮操作栏 -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-3.5 py-2.5 z-20" style="padding-bottom: calc(0.625rem + env(safe-area-inset-bottom));">
+      <div class="max-w-[392px] mx-auto flex items-center justify-center">
+        <button type="button" onclick="openModal()" class="w-full h-[42px] rounded-xl bg-zinc-900 text-white text-[13.5px] font-semibold hover:bg-zinc-800 active:scale-[0.98] transition shadow-xs">
+          + 记录新物品
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- 6. 添加/编辑弹窗 -->
+  <!-- 7. 月度穿搭日历弹窗（严格锁定物品资料修改） -->
+  <div id="calendarModalMask" onclick="closeCalendarModalOnBg(event)" class="fixed inset-0 bg-black/45 backdrop-blur-[1px] hidden items-end sm:items-center justify-center z-40">
+    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-4 pb-6 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <!-- 日历头部 -->
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-[16px] font-bold text-zinc-900">穿搭日历</h2>
+          <button type="button" onclick="jumpCalendarToToday()" class="px-2 py-0.5 rounded-md bg-zinc-100 text-[11px] font-medium text-zinc-600 hover:bg-zinc-200">今天</button>
+        </div>
+        <button type="button" onclick="requestCloseCalendarModal()" class="w-7 h-7 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 text-base leading-none flex items-center justify-center transition" aria-label="关闭">×</button>
+      </div>
+
+      <!-- 月份切换 -->
+      <div class="flex items-center justify-between bg-zinc-100/80 rounded-xl px-3 py-1.5 mb-2.5">
+        <button type="button" onclick="changeCalendarMonth(-1)" class="w-7 h-7 rounded-lg bg-white border border-zinc-200/80 text-zinc-700 font-bold text-sm flex items-center justify-center active:scale-90 transition">‹</button>
+        <span id="calMonthTitle" class="text-[13.5px] font-bold text-zinc-900">2026年 12月</span>
+        <button type="button" onclick="changeCalendarMonth(1)" class="w-7 h-7 rounded-lg bg-white border border-zinc-200/80 text-zinc-700 font-bold text-sm flex items-center justify-center active:scale-90 transition">›</button>
+      </div>
+
+      <!-- 星期表头 -->
+      <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-zinc-400 mb-1">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+
+      <!-- 7列月历网格 -->
+      <div id="calMonthGrid" class="grid grid-cols-7 gap-1 mb-3.5"></div>
+
+      <!-- 选中日期详情面板（只读物品信息，统一命名“+ 记一件”） -->
+      <div class="border-t border-zinc-200 pt-3">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <div id="calSelectedDateLabel" class="text-[13.5px] font-bold text-zinc-900">2026-12-03</div>
+            <div id="calSelectedDateSummary" class="text-[11px] text-zinc-500">共 0 件 · 日均 ¥0.00</div>
+          </div>
+          <button type="button" onclick="openOutfitPicker(selectedCalDate, true)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold active:scale-95 transition">+ 记一件</button>
+        </div>
+
+        <div id="calDayItemsList" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 穿搭记录编辑/添加抽屉（严格只读物品元数据） -->
+  <div id="pickerModalMask" onclick="closeOutfitPickerOnBg(event)" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] hidden items-end sm:items-center justify-center z-50">
+    <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-4 pb-6 max-h-[88vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between mb-2.5 shrink-0">
+        <div>
+          <h3 id="pickerModalTitle" class="text-[15.5px] font-bold text-zinc-900">记一件穿搭</h3>
+          <p id="pickerTargetDateReadable" class="text-[11px] text-zinc-500 mt-0.5">管理已穿单品或筛选添加</p>
+        </div>
+        <button type="button" onclick="requestCloseOutfitPicker()" class="px-2.5 py-1 rounded-lg border border-zinc-200 text-xs font-medium text-zinc-600 hover:bg-zinc-50">完成</button>
+      </div>
+
+      <!-- 任意日期选择器 -->
+      <div class="flex items-center justify-between gap-2 bg-zinc-100/80 border border-zinc-200/80 rounded-xl px-3 py-2 mb-2.5 shrink-0">
+        <span class="text-xs font-semibold text-zinc-700 shrink-0">📅 记录日期</span>
+        <input id="pickerDateInput" type="date" onchange="handlePickerDateChange()" class="bg-white border border-zinc-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-zinc-900 outline-none focus:border-zinc-900" />
+      </div>
+
+      <!-- 当日已记录穿搭清单 -->
+      <div id="pickerCurrentSection" class="mb-2.5 shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11.5px] font-semibold text-zinc-700">当日已记录单品</span>
+          <span id="pickerCurrentCount" class="text-[11px] text-zinc-400">0 件</span>
+        </div>
+        <div id="pickerCurrentList" class="flex flex-col gap-1.5 max-h-[132px] overflow-y-auto pr-0.5"></div>
+      </div>
+
+      <div class="border-t border-zinc-100 pt-2.5 mb-2 shrink-0">
+        <div class="text-[11.5px] font-semibold text-zinc-700 mb-1.5">搜索或按标签添加单品</div>
+        <!-- 搜索栏 -->
+        <div class="relative mb-2">
+          <svg class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="pickerSearchInput" type="text" placeholder="搜索物品名称、分类、备注..." oninput="renderOutfitPickerList()" class="w-full h-9 pl-8 pr-7 rounded-xl border border-zinc-200 bg-zinc-50/70 focus:bg-white text-[12.5px] text-zinc-900 outline-none focus:border-zinc-900 transition" />
+          <button id="pickerSearchClear" type="button" onclick="clearPickerSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center">×</button>
+        </div>
+
+        <!-- 季节与分类筛选胶囊 -->
+        <div class="flex flex-col gap-1.5">
+          <div id="pickerSeasonPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          <div id="pickerCatPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
+      </div>
+
+      <!-- 筛选结果列表 -->
+      <div id="pickerItemList" class="flex-1 overflow-y-auto flex flex-col gap-2 min-h-[140px] pr-0.5"></div>
+    </div>
+  </div>
+
+  <!-- 9. 添加/编辑物品资料弹窗（右上角带清晰圆形 “×” 关闭按钮） -->
   <div id="modalMask" onclick="closeModalOnBg(event)" class="fixed inset-0 bg-black/45 backdrop-blur-[1px] hidden items-end sm:items-center justify-center z-50">
     <div class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl p-5 pb-7 max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="flex items-center justify-between mb-4">
-        <h2 id="modalTitle" class="text-[16px] font-bold text-zinc-900">添加新物品</h2>
-        <button type="button" onclick="closeModal()" class="px-2.5 py-1 rounded-lg border border-zinc-200 text-xs text-zinc-500 hover:bg-zinc-50">关闭</button>
+        <h2 id="modalTitle" class="text-[16px] font-bold text-zinc-900">记录新物品</h2>
+        <button type="button" onclick="requestCloseModal()" aria-label="关闭" class="w-8 h-8 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 active:scale-90 text-zinc-600 text-[18px] leading-none flex items-center justify-center transition">×</button>
       </div>
 
       <!-- 照片上传与输入法符号双模选择器 -->
@@ -291,11 +393,12 @@
   </div>
 
   <!-- 轻提示 Toast -->
-  <div id="toast" class="fixed bottom-[72px] left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white px-4 py-2 rounded-full text-xs z-50 opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+  <div id="toast" class="fixed bottom-[76px] left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white px-4 py-2 rounded-full text-xs z-50 opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'cpw_items_clean_v2';
-    const CAT_STORAGE_KEY = 'cpw_custom_cats_clean_v1';
+    const STORAGE_KEY = 'cpw_items_v17';
+    const CAT_STORAGE_KEY = 'cpw_custom_cats_v17';
+    const SHOW_NOTES_KEY = 'cpw_show_notes_v17';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const DEFAULT_CATEGORIES = ['上衣', '下装', '连体', '鞋靴', '箱包', '配饰', '数码', '其他'];
@@ -316,9 +419,11 @@
 
     let items = [];
     let customCategories = [];
-    let currentFilter = 'all';
-    let currentCatFilter = 'all';
+    let showNotes = true;
     let currentSeasonFilter = 'all';
+    let currentCatFilter = 'all';
+    let dustyFilterMode = false;
+    let scheduleMode = false;
     let searchQuery = '';
     let showAllSeasons = false;
     let editingId = null;
@@ -327,6 +432,16 @@
     let selectedCategory = '上衣';
     let selectedSeason = 'all';
 
+    // 日历与选择器状态
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let selectedCalDate = '';
+    let pickerTargetDate = '';
+    let pickerLockDate = false;
+    let pickerSeasonFilter = 'all';
+    let pickerCatFilter = 'all';
+
+    // 吃灰预警 TOP 10 滑动卡片状态
     let dustyList = [];
     let calIndex = 0;
     let calTimer = null;
@@ -334,9 +449,146 @@
     let touchStartY = 0;
     let isSwiping = false;
 
-    function todayStr() {
-      const d = new Date();
+    // 导航历史栈，兼容手机系统侧滑与边缘滑动返回
+    let navDepth = 0;
+    let isPopHandling = false;
+
+    function pushNavState(viewName) {
+      try {
+        navDepth += 1;
+        window.history.pushState({ cpwDepth: navDepth, view: viewName }, '');
+      } catch (e) {
+        // 忽略受限环境异常
+      }
+    }
+
+    function unwindNavHistory() {
+      if (navDepth > 0) {
+        navDepth -= 1;
+        try {
+          isPopHandling = true;
+          window.history.back();
+          setTimeout(() => { isPopHandling = false; }, 80);
+        } catch (e) {
+          isPopHandling = false;
+        }
+      }
+    }
+
+    function handleBackNavigation() {
+      const pickerMask = document.getElementById('pickerModalMask');
+      const calMask = document.getElementById('calendarModalMask');
+      const itemMask = document.getElementById('modalMask');
+
+      if (!pickerMask.classList.contains('hidden')) {
+        closeOutfitPicker();
+        return true;
+      }
+      if (!calMask.classList.contains('hidden')) {
+        closeCalendarModal();
+        return true;
+      }
+      if (!itemMask.classList.contains('hidden')) {
+        closeModal();
+        return true;
+      }
+      if (scheduleMode) {
+        scheduleMode = false;
+        updateSearchPlaceholder();
+        render();
+        return true;
+      }
+      if (dustyFilterMode) {
+        dustyFilterMode = false;
+        updateSearchPlaceholder();
+        render();
+        return true;
+      }
+      return false;
+    }
+
+    function setupEdgeSwipeBack() {
+      let edgeStartX = 0;
+      let edgeStartY = 0;
+      let edgeActive = false;
+      let edgeSide = '';
+
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const x = e.touches[0].clientX;
+        const w = window.innerWidth;
+        if (x <= 32) {
+          edgeActive = true;
+          edgeSide = 'left';
+          edgeStartX = x;
+          edgeStartY = e.touches[0].clientY;
+        } else if (x >= w - 32) {
+          edgeActive = true;
+          edgeSide = 'right';
+          edgeStartX = x;
+          edgeStartY = e.touches[0].clientY;
+        } else {
+          edgeActive = false;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!edgeActive || !e.changedTouches || e.changedTouches.length !== 1) return;
+        edgeActive = false;
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+        const dx = endX - edgeStartX;
+        const dy = Math.abs(endY - edgeStartY);
+
+        const validLeftSwipe = edgeSide === 'left' && dx > 65 && Math.abs(dx) > dy * 1.4;
+        const validRightSwipe = edgeSide === 'right' && dx < -65 && Math.abs(dx) > dy * 1.4;
+
+        if (validLeftSwipe || validRightSwipe) {
+          const handled = handleBackNavigation();
+          if (handled) {
+            unwindNavHistory();
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener('popstate', () => {
+        if (isPopHandling) return;
+        if (navDepth > 0) navDepth -= 1;
+        handleBackNavigation();
+      });
+    }
+
+    function formatDateStr(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function todayStr() {
+      return formatDateStr(new Date());
+    }
+
+    function offsetDateStr(daysOffset) {
+      const d = new Date(Date.now() + daysOffset * DAY_MS);
+      return formatDateStr(d);
+    }
+
+    function parseDateToTs(dateStr) {
+      if (!dateStr) return 0;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      if (!y || !m || !d) return 0;
+      return new Date(y, m - 1, d, 12, 0, 0).getTime();
+    }
+
+    function formatReadableDate(dateStr) {
+      if (!dateStr) return '';
+      const today = todayStr();
+      const yesterday = offsetDateStr(-1);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const wd = weekdays[dt.getDay()];
+      if (dateStr === today) return `今天 · ${m}月${d}日 (${wd})`;
+      if (dateStr === yesterday) return `昨天 · ${m}月${d}日 (${wd})`;
+      return `${y}年${m}月${d}日 · ${wd}`;
     }
 
     function getCurrentSeason() {
@@ -347,8 +599,14 @@
     }
 
     function daysSince(ts) {
-      if (!ts) return 999;
-      return Math.floor((Date.now() - ts) / DAY_MS);
+      if (!ts) return 9999;
+      return Math.max(0, Math.floor((Date.now() - ts) / DAY_MS));
+    }
+
+    function getIdleSortScore(item) {
+      const c = Number(item.count) || 0;
+      if (c === 0 || !item.lastUsedTs) return Number.MAX_SAFE_INTEGER;
+      return Date.now() - item.lastUsedTs;
     }
 
     function isItemOffSeason(item) {
@@ -365,14 +623,39 @@
       return (Number(item.price) || 0) / c;
     }
 
-    function isItemDusty(item) {
-      const c = Number(item.count) || 0;
-      if (c === 0) return true;
-      return daysSince(item.lastUsedTs) >= 30;
+    function syncItemFromHistory(item) {
+      if (!Array.isArray(item.historyDates)) {
+        item.historyDates = [];
+        if (item.lastUsedDate) {
+          item.historyDates.push(item.lastUsedDate);
+        }
+      }
+      item.historyDates.sort();
+      if (item.historyDates.length > 0) {
+        const latestDate = item.historyDates[item.historyDates.length - 1];
+        item.lastUsedDate = latestDate;
+        if (latestDate === todayStr() && item.lastUsedTs && formatDateStr(new Date(item.lastUsedTs)) === todayStr()) {
+          // 保持今日精确时间戳
+        } else {
+          item.lastUsedTs = parseDateToTs(latestDate);
+        }
+      } else {
+        item.lastUsedDate = '';
+        if ((Number(item.count) || 0) === 0) {
+          item.lastUsedTs = 0;
+        }
+      }
     }
 
     function saveToStorage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function toggleGlobalNotes() {
+      showNotes = !showNotes;
+      localStorage.setItem(SHOW_NOTES_KEY, showNotes ? '1' : '0');
+      render();
+      showToast(showNotes ? '已开启显示备注' : '已隐藏备注');
     }
 
     function toggleShowAllSeasons() {
@@ -382,28 +665,46 @@
     }
 
     function init() {
-      const savedCats = localStorage.getItem(CAT_STORAGE_KEY);
+      selectedCalDate = todayStr();
+
+      const savedNotesFlag = localStorage.getItem(SHOW_NOTES_KEY);
+      if (savedNotesFlag !== null) {
+        showNotes = savedNotesFlag === '1';
+      }
+
+      const savedCats = localStorage.getItem(CAT_STORAGE_KEY) || localStorage.getItem('cpw_custom_cats_v16');
       if (savedCats) {
         try { customCategories = JSON.parse(savedCats); } catch { customCategories = []; }
       }
 
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpw_items_clean_v1');
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpw_items_v16') || localStorage.getItem('cpw_items_v15');
       if (raw) {
         try {
-          items = (JSON.parse(raw) || []).map(it => ({
-            ...it,
-            season: it.season || 'all',
-            icon: it.icon || categoryEmoji[it.category] || '📦',
-            note: it.note || '',
-            todayClicks: it.lastUsedDate === todayStr() ? (it.todayClicks || 1) : 0,
-            prevUsedTs: it.prevUsedTs || 0,
-            prevUsedDate: it.prevUsedDate || ''
-          }));
+          items = (JSON.parse(raw) || []).map(it => {
+            const normalized = {
+              ...it,
+              season: it.season || 'all',
+              icon: it.icon || categoryEmoji[it.category] || '📦',
+              note: it.note || '',
+              historyDates: Array.isArray(it.historyDates)
+                ? [...it.historyDates]
+                : (it.lastUsedDate ? [it.lastUsedDate] : [])
+            };
+            syncItemFromHistory(normalized);
+            return normalized;
+          });
         } catch {
           items = [];
         }
       } else {
-        const now = Date.now();
+        const today = todayStr();
+        const yesterday = offsetDateStr(-1);
+        const threeDaysAgo = offsetDateStr(-3);
+        const oldDate1 = offsetDateStr(-42);
+        const oldDate2 = offsetDateStr(-25);
+        const oldDate3 = offsetDateStr(-14);
+        const oldDate4 = offsetDateStr(-110);
+
         items = [
           {
             id: '1',
@@ -415,30 +716,12 @@
             icon: '🧥',
             photo: '',
             note: '需送专业干洗，配米白高领毛衣最好看',
-            lastUsedTs: now - 42 * DAY_MS,
-            lastUsedDate: '',
-            todayClicks: 0,
-            prevUsedTs: 0,
-            prevUsedDate: ''
+            historyDates: [oldDate1],
+            lastUsedTs: parseDateToTs(oldDate1),
+            lastUsedDate: oldDate1
           },
           {
             id: '2',
-            name: '法式黑色针织收腰连衣裙',
-            price: 459,
-            count: 18,
-            category: '连体',
-            season: 'all',
-            icon: '👗',
-            photo: '',
-            note: 'M码 · 通勤百搭',
-            lastUsedTs: now,
-            lastUsedDate: todayStr(),
-            todayClicks: 1,
-            prevUsedTs: now - 5 * DAY_MS,
-            prevUsedDate: ''
-          },
-          {
-            id: '3',
             name: '复古白拼灰德训运动鞋',
             price: 599,
             count: 28,
@@ -447,14 +730,54 @@
             icon: '👟',
             photo: '',
             note: '38码 · 暴走两万步不累脚',
-            lastUsedTs: now - 35 * DAY_MS,
-            lastUsedDate: '',
-            todayClicks: 0,
-            prevUsedTs: 0,
-            prevUsedDate: ''
+            historyDates: [oldDate2],
+            lastUsedTs: parseDateToTs(oldDate2),
+            lastUsedDate: oldDate2
+          },
+          {
+            id: '3',
+            name: '深灰羊毛西装阔腿裤',
+            price: 429,
+            count: 9,
+            category: '下装',
+            season: 'all',
+            icon: '👖',
+            photo: '',
+            note: '垂坠感很好，搭短款毛衣',
+            historyDates: [oldDate3],
+            lastUsedTs: parseDateToTs(oldDate3),
+            lastUsedDate: oldDate3
           },
           {
             id: '4',
+            name: '法式黑色针织收腰连衣裙',
+            price: 459,
+            count: 18,
+            category: '连体',
+            season: 'all',
+            icon: '👗',
+            photo: '',
+            note: 'M码 · 通勤百搭',
+            historyDates: [threeDaysAgo, yesterday, today],
+            lastUsedTs: Date.now(),
+            lastUsedDate: today
+          },
+          {
+            id: '5',
+            name: '黑色牛皮托特通勤包',
+            price: 1290,
+            count: 45,
+            category: '箱包',
+            season: 'all',
+            icon: '👜',
+            photo: '',
+            note: '可装14寸笔记本，日常高频',
+            historyDates: [yesterday, today],
+            lastUsedTs: Date.now(),
+            lastUsedDate: today
+          },
+          {
+            id: '6',
             name: '真丝吊带连体裤',
             price: 680,
             count: 4,
@@ -463,31 +786,23 @@
             icon: '👗',
             photo: '',
             note: '手洗阴干，度假必备',
-            lastUsedTs: now - 110 * DAY_MS,
-            lastUsedDate: '',
-            todayClicks: 0,
-            prevUsedTs: 0,
-            prevUsedDate: ''
+            historyDates: [oldDate4],
+            lastUsedTs: parseDateToTs(oldDate4),
+            lastUsedDate: oldDate4
           }
         ];
         saveToStorage();
       }
 
       setupCalendarSwipe();
+      setupEdgeSwipeBack();
       render();
       startCalendarLoop();
     }
 
-    function setFilter(filter) {
-      currentFilter = filter;
-      document.querySelectorAll('#filterPills .pill').forEach(p => {
-        const active = p.dataset.filter === filter;
-        if (active) {
-          p.className = 'pill active shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-zinc-900 text-white border border-zinc-900 transition';
-        } else {
-          p.className = 'pill shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition';
-        }
-      });
+    function setSeasonFilter(season) {
+      currentSeasonFilter = (currentSeasonFilter === season && season !== 'all') ? 'all' : season;
+      calIndex = 0;
       render();
     }
 
@@ -497,16 +812,25 @@
       render();
     }
 
-    function setSeasonFilter(season) {
-      currentSeasonFilter = (currentSeasonFilter === season) ? 'all' : season;
-      calIndex = 0;
-      render();
-    }
-
-    function renderSecondRowFilters() {
-      const catContainer = document.getElementById('catFilterPills');
+    function renderFilterBars() {
       const seasonContainer = document.getElementById('seasonFilterPills');
-      if (!catContainer || !seasonContainer) return;
+      const catContainer = document.getElementById('catFilterPills');
+      if (!seasonContainer || !catContainer) return;
+
+      const pillActive = 'shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-zinc-900 text-white border border-zinc-900 transition';
+      const pillNormal = 'shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition';
+
+      const seasonDefs = [
+        { key: 'all', label: '全部季节' },
+        { key: 'universal', label: '四季通用' },
+        { key: 'winter', label: '冬季专属' },
+        { key: 'summer', label: '夏季专属' }
+      ];
+
+      seasonContainer.innerHTML = seasonDefs.map(s => {
+        const active = currentSeasonFilter === s.key;
+        return `<button type="button" class="${active ? pillActive : pillNormal}" onclick="setSeasonFilter('${s.key}')">${s.label}</button>`;
+      }).join('');
 
       const allCats = [...DEFAULT_CATEGORIES, ...customCategories];
       items.forEach(it => {
@@ -515,31 +839,14 @@
         }
       });
 
-      const catBaseActive = 'shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-zinc-800 text-white border border-zinc-800 transition';
-      const catBaseNormal = 'shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition';
-
       const catParts = [
-        `<button type="button" onclick="setCatFilter('all')" class="${currentCatFilter === 'all' ? catBaseActive : catBaseNormal}">全部类别</button>`,
+        `<button type="button" onclick="setCatFilter('all')" class="${currentCatFilter === 'all' ? pillActive : pillNormal}">全部类别</button>`,
         ...allCats.map(cat => {
           const active = currentCatFilter === cat;
-          return `<button type="button" class="${active ? catBaseActive : catBaseNormal}" onclick="setCatFilter('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
+          return `<button type="button" class="${active ? pillActive : pillNormal}" onclick="setCatFilter('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
         })
       ];
       catContainer.innerHTML = catParts.join('');
-
-      const seasonDefs = [
-        { key: 'universal', label: '通用', activeCls: 'bg-zinc-800 text-white border-zinc-800' },
-        { key: 'winter', label: '冬', activeCls: 'bg-blue-600 text-white border-blue-600' },
-        { key: 'summer', label: '夏', activeCls: 'bg-orange-500 text-white border-orange-500' }
-      ];
-
-      seasonContainer.innerHTML = seasonDefs.map(s => {
-        const active = currentSeasonFilter === s.key;
-        const cls = active
-          ? `px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium border transition ${s.activeCls}`
-          : 'px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition';
-        return `<button type="button" class="${cls}" onclick="setSeasonFilter('${s.key}')">${s.label}</button>`;
-      }).join('');
     }
 
     function handleSearch() {
@@ -549,10 +856,6 @@
       if (searchQuery) {
         clearBtn.classList.remove('hidden');
         clearBtn.classList.add('flex');
-        if (currentFilter !== 'all') {
-          setFilter('all');
-          return;
-        }
       } else {
         clearBtn.classList.add('hidden');
         clearBtn.classList.remove('flex');
@@ -571,8 +874,8 @@
 
     function matchSearch(item, q) {
       if (!q) return true;
-      const seasonText = item.season === 'winter' ? '冬季 冬装 冬' : (item.season === 'summer' ? '夏季 夏装 夏' : '四季 通用');
-      const statusText = isItemDusty(item) ? '吃灰 未穿 闲置' : '';
+      const seasonText = item.season === 'winter' ? '冬季 冬装 冬季专属' : (item.season === 'summer' ? '夏季 夏装 夏季专属' : '四季 四季通用');
+      const statusText = (Number(item.count) || 0) === 0 ? '全新 未穿 闲置' : '';
       const haystack = `${item.name} ${item.category} ${item.note || ''} ${seasonText} ${statusText} ${item.price}`.toLowerCase();
       return q.split(/\s+/).every(token => haystack.includes(token));
     }
@@ -590,67 +893,197 @@
       return true;
     }
 
+    function toggleScheduleMode() {
+      scheduleMode = !scheduleMode;
+      if (scheduleMode) {
+        dustyFilterMode = false;
+        pushNavState('schedule');
+      } else {
+        unwindNavHistory();
+      }
+      updateSearchPlaceholder();
+      render();
+    }
+
+    function exitScheduleMode() {
+      if (!scheduleMode) return;
+      scheduleMode = false;
+      updateSearchPlaceholder();
+      render();
+      unwindNavHistory();
+    }
+
+    function toggleDustyFilterMode() {
+      dustyFilterMode = !dustyFilterMode;
+      if (dustyFilterMode) {
+        scheduleMode = false;
+        pushNavState('dusty');
+      } else {
+        unwindNavHistory();
+      }
+      updateSearchPlaceholder();
+      render();
+    }
+
+    function updateSearchPlaceholder() {
+      const searchInput = document.getElementById('searchInput');
+      if (!searchInput) return;
+      if (scheduleMode) {
+        searchInput.placeholder = '搜日程：物品名称、分类、备注或日期（如 12-03）...';
+      } else {
+        searchInput.placeholder = '搜名称、分类、备注、季节...';
+      }
+    }
+
     function render() {
       const today = todayStr();
       const curSeason = getCurrentSeason();
-      const seasonLabelMap = { winter: '当前冬季', summer: '当前夏季', mid: '当前春秋' };
-      document.getElementById('seasonStatusLabel').textContent = seasonLabelMap[curSeason];
+      const seasonLabelMap = { winter: '冬季', summer: '夏季', mid: '春秋' };
+      document.getElementById('seasonStatusLabel').textContent = `· ${seasonLabelMap[curSeason]}`;
 
-      renderSecondRowFilters();
+      // 更新全局备注开关状态
+      const noteBtn = document.getElementById('toggleNotesBtn');
+      if (noteBtn) {
+        if (showNotes) {
+          noteBtn.textContent = '隐藏备注';
+          noteBtn.className = 'px-2 py-1 rounded-full text-[11px] font-semibold bg-zinc-900 text-white border border-zinc-900 transition';
+        } else {
+          noteBtn.textContent = '显示备注';
+          noteBtn.className = 'px-2 py-1 rounded-full text-[11px] font-medium bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-50 transition';
+        }
+      }
 
-      const isExplicitSeasonTag = currentSeasonFilter === 'winter' || currentSeasonFilter === 'summer';
+      renderFilterBars();
+
+      // 非当季衣物常驻提示条
       const offSeasonItems = items.filter(isItemOffSeason);
       const banner = document.getElementById('seasonBanner');
-      if (offSeasonItems.length > 0 && !isExplicitSeasonTag) {
+      if (offSeasonItems.length > 0) {
         banner.classList.remove('hidden');
         banner.classList.add('flex');
         if (showAllSeasons) {
-          document.getElementById('hiddenSeasonText').textContent = `正在显示全部季节（含 ${offSeasonItems.length} 件过季衣物）`;
-          document.getElementById('toggleAllSeasonBtn').textContent = '收起过季';
+          document.getElementById('hiddenSeasonText').textContent = `已展开全部季节衣物（含 ${offSeasonItems.length} 件非当季）`;
+          document.getElementById('toggleAllSeasonBtn').textContent = '点击收起';
         } else {
-          document.getElementById('hiddenSeasonText').textContent = `已自动隐藏 ${offSeasonItems.length} 件非当季衣物`;
-          document.getElementById('toggleAllSeasonBtn').textContent = '查看全部';
+          document.getElementById('hiddenSeasonText').textContent = `已隐藏 ${offSeasonItems.length} 件非当季衣物`;
+          document.getElementById('toggleAllSeasonBtn').textContent = '点击展开';
         }
       } else {
         banner.classList.add('hidden');
         banner.classList.remove('flex');
       }
 
+      const isExplicitSeasonTag = currentSeasonFilter === 'winter' || currentSeasonFilter === 'summer';
       const visibleItems = items.filter(item => {
         if (searchQuery || isExplicitSeasonTag) return true;
         if (!showAllSeasons && isItemOffSeason(item)) return false;
         return true;
       });
 
-      const todayItems = visibleItems.filter(i => i.lastUsedDate === today && i.count > 0);
+      const todayItems = items.filter(i => Array.isArray(i.historyDates) && i.historyDates.includes(today));
       const todayTotalCost = todayItems.reduce((sum, i) => sum + getUnitCost(i), 0);
       document.getElementById('todayCount').textContent = `${todayItems.length} 件`;
-      document.getElementById('todayCost').textContent = `日均花费 ¥${todayTotalCost.toFixed(2)}`;
+      document.getElementById('todayCost').textContent = `日均 ¥${todayTotalCost.toFixed(2)}`;
 
-      dustyList = visibleItems
-        .filter(isItemDusty)
-        .sort((a, b) => daysSince(b.lastUsedTs) - daysSince(a.lastUsedTs));
+      // 今日穿搭卡片缩略图预览
+      const thumbsEl = document.getElementById('todayThumbs');
+      if (thumbsEl) {
+        thumbsEl.innerHTML = todayItems.slice(0, 3).map(it => {
+          const ic = it.icon || categoryEmoji[it.category] || '📦';
+          return it.photo
+            ? `<img src="${it.photo}" class="w-4 h-4 rounded-full object-cover ring-1 ring-white" />`
+            : `<span class="w-4 h-4 rounded-full bg-zinc-100 text-[10px] flex items-center justify-center ring-1 ring-white">${ic}</span>`;
+        }).join('');
+      }
+
+      const todayCard = document.getElementById('todayCard');
+      if (scheduleMode) {
+        todayCard.classList.add('ring-2', 'ring-zinc-900', 'border-zinc-900');
+      } else {
+        todayCard.classList.remove('ring-2', 'ring-zinc-900', 'border-zinc-900');
+      }
+
+      const calCard = document.getElementById('calendarCard');
+      if (dustyFilterMode) {
+        calCard.classList.add('ring-2', 'ring-zinc-900', 'border-zinc-900');
+      } else {
+        calCard.classList.remove('ring-2', 'ring-zinc-900', 'border-zinc-900');
+      }
+
+      // 吃灰预警挂历窗口：按闲置天数由久到近排序，截取前 10 名用于窗口左右滑动轮播
+      dustyList = [...visibleItems]
+        .sort((a, b) => getIdleSortScore(b) - getIdleSortScore(a))
+        .slice(0, 10);
       renderCalendarCard(null);
 
-      const filtered = visibleItems.filter(item => {
+      const filterSection = document.getElementById('filterSection');
+      const modeHeaderBar = document.getElementById('modeHeaderBar');
+      const listEl = document.getElementById('itemList');
+
+      if (scheduleMode) {
+        filterSection.classList.add('hidden');
+        modeHeaderBar.classList.remove('hidden');
+        modeHeaderBar.innerHTML = `
+          <div class="bg-white border border-zinc-200/90 rounded-2xl p-2.5 shadow-xs flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[14px] font-bold text-zinc-900 shrink-0">近期穿搭</span>
+              <button type="button" onclick="openCalendarModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-[11.5px] font-semibold shrink-0 transition">
+                <svg class="w-3.5 h-3.5 text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>日历模式</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openOutfitPicker('${today}', false)" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-[11.5px] font-semibold active:scale-95 transition">+ 记一件</button>
+              <button type="button" onclick="exitScheduleMode()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-zinc-300 text-zinc-900 text-[11.5px] font-semibold shadow-2xs active:scale-95 transition">
+                <span>← 返回</span>
+              </button>
+            </div>
+          </div>
+        `;
+        renderScheduleTimeline(listEl);
+        return;
+      }
+
+      filterSection.classList.remove('hidden');
+
+      if (dustyFilterMode) {
+        modeHeaderBar.classList.remove('hidden');
+        modeHeaderBar.innerHTML = `
+          <div class="bg-zinc-900 text-white rounded-2xl px-3 py-2 flex items-center justify-between">
+            <span class="text-[12px] font-semibold">闲置天数排序</span>
+            <button type="button" onclick="toggleDustyFilterMode()" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-md font-medium">退出筛选</button>
+          </div>
+        `;
+      } else {
+        modeHeaderBar.classList.add('hidden');
+        modeHeaderBar.innerHTML = '';
+      }
+
+      let filtered = visibleItems.filter(item => {
         if (!matchSearch(item, searchQuery)) return false;
         if (!matchTagFilter(item)) return false;
-        if (currentFilter === 'today') return item.lastUsedDate === today && item.count > 0;
-        if (currentFilter === 'frequent') return (item.count || 0) >= 10;
-        if (currentFilter === 'dusty') return isItemDusty(item);
         return true;
       });
 
-      const listEl = document.getElementById('itemList');
+      // 点击吃灰预警卡片后：按闲置天数由久到近完整列出所有匹配物品（不限制30天，也不截断前10）
+      if (dustyFilterMode) {
+        filtered = filtered.sort((a, b) => getIdleSortScore(b) - getIdleSortScore(a));
+      }
+
       if (filtered.length === 0) {
         listEl.innerHTML = `<div class="text-center py-12 px-4 text-zinc-400 text-[13px]">${searchQuery ? '没有找到匹配的物品' : '当前筛选下暂无物品'}</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => {
+      listEl.innerHTML = filtered.map((item) => {
         const unitCost = getUnitCost(item);
         const count = Number(item.count) || 0;
-        const isToday = item.lastUsedDate === today && count > 0;
+        const isToday = Array.isArray(item.historyDates) && item.historyDates.includes(today);
         const displayIcon = item.icon || categoryEmoji[item.category] || '📦';
         const thumbHtml = item.photo
           ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
@@ -663,12 +1096,16 @@
           seasonBadge = `<span class="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded font-semibold bg-orange-50 text-orange-600 leading-none align-middle mr-1">夏</span>`;
         }
 
+        const idleTag = dustyFilterMode
+          ? `<span class="text-[10.5px] text-zinc-700 bg-zinc-200/80 px-2 py-0.5 rounded-md whitespace-nowrap font-semibold">${count === 0 ? '全新未穿' : `${daysSince(item.lastUsedTs)}天未穿`}</span>`
+          : '';
+
         const costDisplay = count === 0
           ? `¥${Number(item.price).toFixed(2)}<span class="text-[11px] font-medium text-zinc-400 ml-1">未使用</span>`
           : `¥${unitCost.toFixed(2)}<span class="text-[11px] font-medium text-zinc-500 ml-0.5">/次</span>`;
 
-        const noteHtml = item.note
-          ? `<div class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeHtml(item.note)}</div>`
+        const noteHtml = (showNotes && item.note)
+          ? `<div class="text-[11px] text-zinc-500 bg-zinc-50 border border-zinc-100 rounded-lg px-2 py-1 mt-0.5 leading-snug break-words">${escapeHtml(item.note)}</div>`
           : '';
 
         return `
@@ -688,14 +1125,15 @@
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-[10.5px] text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-md whitespace-nowrap">购入 ¥${item.price}</span>
-                <span class="text-[10.5px] text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-md whitespace-nowrap">已用 ${count} 次</span>
+                <span class="text-[10.5px] text-zinc-500 bg-zinc-100 px-2 py-0.5 rounded-md whitespace-nowrap">累计 ${count} 次</span>
+                ${idleTag}
               </div>
               ${noteHtml}
             </div>
 
             <!-- 右侧操作区：与左侧图片等高，+1 严格水平居中，-1 位于正下方 -->
-            <div class="w-[40px] h-[54px] flex items-center justify-center shrink-0 relative">
-              <button id="plus-btn-${item.id}" type="button" onclick="incrementItem('${item.id}')" class="w-[40px] h-[30px] rounded-[9px] ${isToday ? 'bg-emerald-500 text-white' : 'bg-zinc-900 text-white'} text-[13px] font-bold flex items-center justify-center active:scale-90 transition">
+            <div class="w-[38px] h-[54px] flex items-center justify-center shrink-0 relative">
+              <button id="plus-btn-${item.id}" type="button" onclick="incrementItem('${item.id}')" class="w-[38px] h-[30px] rounded-[9px] ${isToday ? 'bg-emerald-500 text-white' : 'bg-zinc-900 text-white'} text-[13px] font-bold flex items-center justify-center active:scale-90 transition">
                 +1
               </button>
               ${count > 0 ? `<button type="button" onclick="decrementItem('${item.id}')" class="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10.5px] leading-none text-zinc-400 hover:text-zinc-700 px-2 py-0.5 whitespace-nowrap">-1</button>` : ''}
@@ -705,6 +1143,103 @@
       }).join('');
     }
 
+    // 渲染主界面「近期穿搭日程流」
+    function renderScheduleTimeline(container) {
+      const dateMap = new Map();
+      const today = todayStr();
+      if (!searchQuery) {
+        dateMap.set(today, []);
+      }
+
+      items.forEach(item => {
+        if (!Array.isArray(item.historyDates)) return;
+        const uniqueDates = [...new Set(item.historyDates)];
+        uniqueDates.forEach(dStr => {
+          if (!dStr) return;
+          if (!dateMap.has(dStr)) dateMap.set(dStr, []);
+          const countOnDate = item.historyDates.filter(d => d === dStr).length;
+          dateMap.get(dStr).push({ item, countOnDate });
+        });
+      });
+
+      const sortedDates = Array.from(dateMap.keys()).sort((a, b) => b.localeCompare(a));
+      const cardsHtml = [];
+
+      sortedDates.forEach(dStr => {
+        const allEntries = dateMap.get(dStr);
+        const readableDate = formatReadableDate(dStr).toLowerCase();
+        const dateMatchesQuery = searchQuery
+          ? searchQuery.split(/\s+/).every(tok => `${dStr} ${readableDate}`.includes(tok))
+          : false;
+
+        const displayEntries = !searchQuery || dateMatchesQuery
+          ? allEntries
+          : allEntries.filter(e => matchSearch(e.item, searchQuery));
+
+        if (searchQuery && displayEntries.length === 0) {
+          return;
+        }
+
+        const dayTotal = displayEntries.reduce((sum, e) => sum + getUnitCost(e.item) * e.countOnDate, 0);
+
+        const rowsHtml = displayEntries.length === 0
+          ? `<div class="py-3 text-center text-[12px] text-zinc-400">暂无穿搭记录，点击右上角「编辑」添加</div>`
+          : displayEntries.map(({ item, countOnDate }) => {
+              const displayIcon = item.icon || categoryEmoji[item.category] || '📦';
+              const thumbHtml = item.photo
+                ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+                : displayIcon;
+              const unitCost = getUnitCost(item).toFixed(2);
+              const countBadge = countOnDate > 1 ? `<span class="text-[10px] bg-zinc-100 text-zinc-600 px-1.5 py-0.5 rounded ml-1">×${countOnDate}</span>` : '';
+              const noteLine = (showNotes && item.note)
+                ? `<div class="text-[10.5px] text-zinc-400 truncate mt-0.5">${escapeHtml(item.note)}</div>`
+                : '';
+
+              return `
+                <div class="flex items-center gap-2.5 py-2 border-t border-zinc-100 first:border-t-0 select-none">
+                  <div class="w-10 h-10 rounded-xl bg-zinc-100 flex items-center justify-center text-lg overflow-hidden shrink-0">
+                    ${thumbHtml}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="text-[13px] font-semibold text-zinc-900 break-words leading-snug">
+                      ${escapeHtml(item.name)}${countBadge}
+                    </div>
+                    <div class="text-[11px] text-zinc-500 mt-0.5">
+                      ${escapeHtml(item.category)} · 单次 ¥${unitCost}
+                    </div>
+                    ${noteLine}
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        cardsHtml.push(`
+          <div class="bg-white rounded-2xl border border-zinc-200 p-3 shadow-2xs">
+            <div class="flex items-center justify-between mb-1.5">
+              <div>
+                <div class="text-[13px] font-bold text-zinc-900">${formatReadableDate(dStr)}</div>
+                <div class="text-[11px] text-zinc-500">${displayEntries.length} 件单品 · 日均 ¥${dayTotal.toFixed(2)}</div>
+              </div>
+              <button type="button" onclick="openOutfitPicker('${dStr}', true)" class="px-2 py-0.5 rounded-md border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 text-[11px] font-medium shrink-0 transition">
+                编辑
+              </button>
+            </div>
+            <div class="flex flex-col">
+              ${rowsHtml}
+            </div>
+          </div>
+        `);
+      });
+
+      if (cardsHtml.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 px-4 text-zinc-400 text-[13px]">没有找到匹配「${escapeHtml(searchQuery)}」的近期穿搭记录</div>`;
+        return;
+      }
+
+      container.innerHTML = cardsHtml.join('');
+    }
+
+    // 吃灰预警 TOP 10 左右自动与手动滑动渲染（纯净无序号角标）
     function renderCalendarCard(direction = null) {
       const content = document.getElementById('calContent');
       const dotsEl = document.getElementById('calDots');
@@ -714,8 +1249,8 @@
         content.innerHTML = `
           <div class="w-[32px] h-[32px] rounded-lg bg-zinc-100 flex items-center justify-center text-base shrink-0">✨</div>
           <div class="min-w-0 flex-1">
-            <div class="text-[12px] font-bold text-zinc-900 truncate">暂无吃灰物品</div>
-            <div class="text-[10.5px] text-zinc-500 truncate">利用率很棒</div>
+            <div class="text-[12px] font-bold text-zinc-900 truncate">暂无衣物</div>
+            <div class="text-[10.5px] text-zinc-500 truncate">点击下方添加</div>
           </div>
         `;
         dotsEl.innerHTML = '';
@@ -734,23 +1269,25 @@
         : displayIcon;
 
       content.innerHTML = `
-        <div class="w-[32px] h-[32px] rounded-lg bg-zinc-100 flex items-center justify-center text-[16px] overflow-hidden shrink-0">${thumbHtml}</div>
+        <div class="w-[32px] h-[32px] rounded-lg bg-zinc-100 flex items-center justify-center text-[16px] overflow-hidden shrink-0">
+          ${thumbHtml}
+        </div>
         <div class="min-w-0 flex-1">
           <div class="text-[12px] font-bold text-zinc-900 truncate">${escapeHtml(item.name)}</div>
           <div class="text-[10.5px] font-medium text-zinc-500 mt-0.5 truncate">${dayText}</div>
         </div>
       `;
 
-      const dotCount = Math.min(dustyList.length, 6);
+      const dotCount = Math.min(dustyList.length, 10);
       dotsEl.innerHTML = Array.from({ length: dotCount }).map((_, idx) => {
-        const active = (calIndex % dotCount) === idx;
-        return `<span class="h-1 rounded-full transition-all duration-200 ${active ? 'w-2.5 bg-zinc-600' : 'w-1 bg-zinc-200'}"></span>`;
+        const active = calIndex === idx;
+        return `<span class="h-1 rounded-full transition-all duration-200 ${active ? 'w-2 bg-zinc-600' : 'w-1 bg-zinc-200'}"></span>`;
       }).join('');
 
       if (direction) {
-        pageEl.classList.remove('flip-next', 'flip-prev');
+        pageEl.classList.remove('slide-next', 'slide-prev');
         void pageEl.offsetWidth;
-        pageEl.classList.add(direction === 'prev' ? 'flip-prev' : 'flip-next');
+        pageEl.classList.add(direction === 'prev' ? 'slide-prev' : 'slide-next');
       }
     }
 
@@ -786,8 +1323,8 @@
         const dx = e.touches[0].clientX - touchStartX;
         const dy = e.touches[0].clientY - touchStartY;
         if (Math.abs(dx) > Math.abs(dy)) {
-          const clampDx = Math.max(-24, Math.min(24, dx * 0.35));
-          pageEl.style.transform = `translateX(${clampDx}px) rotateY(${clampDx * 0.4}deg)`;
+          const clampDx = Math.max(-32, Math.min(32, dx * 0.45));
+          pageEl.style.transform = `translateX(${clampDx}px)`;
         }
       }, { passive: true });
 
@@ -798,7 +1335,7 @@
         const dy = e.changedTouches[0].clientY - touchStartY;
         isSwiping = false;
 
-        if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) {
+        if (Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(dy)) {
           card._justSwiped = true;
           setTimeout(() => { card._justSwiped = false; }, 250);
           manualStepCalendar(dx < 0 ? 1 : -1);
@@ -809,7 +1346,7 @@
     function handleCalendarClick() {
       const card = document.getElementById('calendarCard');
       if (card._justSwiped) return;
-      setFilter('dusty');
+      toggleDustyFilterMode();
     }
 
     function incrementItem(id) {
@@ -817,17 +1354,12 @@
       if (!item) return;
       const today = todayStr();
 
-      if (item.lastUsedDate !== today) {
-        item.prevUsedTs = item.lastUsedTs || 0;
-        item.prevUsedDate = item.lastUsedDate || '';
-        item.todayClicks = 1;
-      } else {
-        item.todayClicks = (Number(item.todayClicks) || 1) + 1;
-      }
-
+      if (!Array.isArray(item.historyDates)) item.historyDates = [];
+      item.historyDates.push(today);
       item.count = (Number(item.count) || 0) + 1;
-      item.lastUsedTs = Date.now();
       item.lastUsedDate = today;
+      item.lastUsedTs = Date.now();
+
       saveToStorage();
       render();
 
@@ -855,36 +1387,460 @@
 
       item.count = Math.max(0, Number(item.count) - 1);
 
-      if (item.lastUsedDate === today) {
-        const clicksToday = Number(item.todayClicks) || 1;
-        if (clicksToday <= 1 || item.count === 0) {
-          item.todayClicks = 0;
-          if (item.count === 0) {
-            item.lastUsedDate = '';
-            item.lastUsedTs = 0;
-          } else {
-            item.lastUsedDate = item.prevUsedDate || '';
-            item.lastUsedTs = item.prevUsedTs || 0;
-          }
-          item.prevUsedDate = '';
-          item.prevUsedTs = 0;
-          saveToStorage();
-          render();
-          showToast('已撤销今日打卡记录');
-          return;
+      if (Array.isArray(item.historyDates) && item.historyDates.length > 0) {
+        const todayIdx = item.historyDates.lastIndexOf(today);
+        if (todayIdx !== -1) {
+          item.historyDates.splice(todayIdx, 1);
         } else {
-          item.todayClicks = clicksToday - 1;
+          item.historyDates.pop();
         }
-      } else if (item.count === 0) {
-        item.lastUsedDate = '';
-        item.lastUsedTs = 0;
       }
 
+      syncItemFromHistory(item);
       saveToStorage();
       render();
       showToast('已撤销 1 次使用');
     }
 
+    function removeOutfitEntry(itemId, dateStr) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+
+      if (Array.isArray(item.historyDates)) {
+        const idx = item.historyDates.lastIndexOf(dateStr);
+        if (idx !== -1) {
+          item.historyDates.splice(idx, 1);
+        }
+      }
+      item.count = Math.max(0, (Number(item.count) || 0) - 1);
+      syncItemFromHistory(item);
+      saveToStorage();
+      render();
+      if (!document.getElementById('calendarModalMask').classList.contains('hidden')) {
+        renderCalendarModal();
+      }
+      if (!document.getElementById('pickerModalMask').classList.contains('hidden')) {
+        renderPickerCurrentList();
+        renderOutfitPickerList();
+      }
+      showToast(`已从 ${dateStr} 移除「${item.name}」`);
+    }
+
+    // ==================== 月度穿搭日历弹窗 ====================
+    function openCalendarModal(dateStr = null) {
+      if (dateStr) {
+        selectedCalDate = dateStr;
+      } else if (!selectedCalDate) {
+        selectedCalDate = todayStr();
+      }
+      const [y, m] = selectedCalDate.split('-').map(Number);
+      if (y && m) {
+        calViewYear = y;
+        calViewMonth = m - 1;
+      }
+      const mask = document.getElementById('calendarModalMask');
+      if (mask.classList.contains('hidden')) {
+        pushNavState('calendar');
+      }
+      mask.classList.remove('hidden');
+      mask.classList.add('flex');
+      renderCalendarModal();
+    }
+
+    function closeCalendarModal() {
+      const mask = document.getElementById('calendarModalMask');
+      mask.classList.add('hidden');
+      mask.classList.remove('flex');
+    }
+
+    function requestCloseCalendarModal() {
+      closeCalendarModal();
+      unwindNavHistory();
+    }
+
+    function closeCalendarModalOnBg(e) {
+      if (e.target.id === 'calendarModalMask') requestCloseCalendarModal();
+    }
+
+    function changeCalendarMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear -= 1;
+      } else if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear += 1;
+      }
+      renderCalendarModal();
+    }
+
+    function jumpCalendarToToday() {
+      const today = todayStr();
+      selectedCalDate = today;
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      renderCalendarModal();
+    }
+
+    function selectCalendarDate(dateStr) {
+      selectedCalDate = dateStr;
+      renderCalendarModal();
+    }
+
+    function renderCalendarModal() {
+      document.getElementById('calMonthTitle').textContent = `${calViewYear}年 ${calViewMonth + 1}月`;
+
+      const recordedDates = new Set();
+      items.forEach(item => {
+        if (Array.isArray(item.historyDates)) {
+          item.historyDates.forEach(d => recordedDates.add(d));
+        }
+      });
+
+      const firstDayWeek = new Date(calViewYear, calViewMonth, 1).getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const today = todayStr();
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDayWeek; i++) {
+        cellsHtml += `<div class="h-10"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isSelected = dStr === selectedCalDate;
+        const isToday = dStr === today;
+        const hasRecord = recordedDates.has(dStr);
+
+        let cellCls = 'h-10 rounded-xl flex flex-col items-center justify-center relative text-xs font-medium cursor-pointer transition ';
+        if (isSelected) {
+          cellCls += 'bg-zinc-900 text-white font-bold shadow-xs';
+        } else if (isToday) {
+          cellCls += 'bg-zinc-100 text-zinc-900 font-bold border border-zinc-300';
+        } else {
+          cellCls += 'text-zinc-700 hover:bg-zinc-100';
+        }
+
+        const dotHtml = hasRecord
+          ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-400' : 'bg-emerald-500'} mt-0.5"></span>`
+          : `<span class="w-1.5 h-1.5 mt-0.5 opacity-0"></span>`;
+
+        cellsHtml += `
+          <button type="button" onclick="selectCalendarDate('${dStr}')" class="${cellCls}">
+            <span>${day}</span>
+            ${dotHtml}
+          </button>
+        `;
+      }
+
+      document.getElementById('calMonthGrid').innerHTML = cellsHtml;
+
+      const dayEntries = [];
+      items.forEach(item => {
+        if (!Array.isArray(item.historyDates)) return;
+        const cnt = item.historyDates.filter(d => d === selectedCalDate).length;
+        if (cnt > 0) dayEntries.push({ item, cnt });
+      });
+
+      const dayCost = dayEntries.reduce((sum, e) => sum + getUnitCost(e.item) * e.cnt, 0);
+      document.getElementById('calSelectedDateLabel').textContent = formatReadableDate(selectedCalDate);
+      document.getElementById('calSelectedDateSummary').textContent = `共 ${dayEntries.length} 件 · 日均 ¥${dayCost.toFixed(2)}`;
+
+      const listContainer = document.getElementById('calDayItemsList');
+      if (dayEntries.length === 0) {
+        listContainer.innerHTML = `<div class="py-6 text-center text-xs text-zinc-400 bg-zinc-50 rounded-xl">该日期暂无记录，点击右上角「+ 记一件」添加</div>`;
+        return;
+      }
+
+      listContainer.innerHTML = dayEntries.map(({ item, cnt }) => {
+        const displayIcon = item.icon || categoryEmoji[item.category] || '📦';
+        const thumbHtml = item.photo
+          ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+          : displayIcon;
+        const unitCost = getUnitCost(item).toFixed(2);
+        const cntTag = cnt > 1 ? `<span class="text-[10px] bg-zinc-200 text-zinc-700 px-1.5 py-0.5 rounded ml-1">×${cnt}</span>` : '';
+
+        return `
+          <div class="flex items-center justify-between gap-2.5 bg-zinc-50/90 border border-zinc-200/80 rounded-xl p-2 select-none">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <div class="w-9 h-9 rounded-lg bg-white border border-zinc-200/60 flex items-center justify-center text-base overflow-hidden shrink-0">
+                ${thumbHtml}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-[12.5px] font-semibold text-zinc-900 truncate">${escapeHtml(item.name)}${cntTag}</div>
+                <div class="text-[10.5px] text-zinc-500">${escapeHtml(item.category)} · 单次 ¥${unitCost}</div>
+              </div>
+            </div>
+            <button type="button" onclick="removeOutfitEntry('${item.id}', '${selectedCalDate}')" class="px-2 py-0.5 rounded-md border border-zinc-200 bg-white hover:bg-red-50 hover:border-red-200 text-zinc-500 hover:text-red-600 text-[11px] font-medium shrink-0 transition">
+              移除
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 穿搭编辑/记录抽屉 ====================
+    function openOutfitPicker(targetDateStr = null, lockDate = false) {
+      pickerTargetDate = targetDateStr || todayStr();
+      pickerLockDate = Boolean(lockDate);
+      pickerSeasonFilter = 'all';
+      pickerCatFilter = 'all';
+
+      document.getElementById('pickerModalTitle').textContent = lockDate ? '编辑当日穿搭' : '记一件穿搭';
+
+      const dateInput = document.getElementById('pickerDateInput');
+      dateInput.value = pickerTargetDate;
+      dateInput.disabled = pickerLockDate;
+      if (pickerLockDate) {
+        dateInput.classList.add('opacity-70', 'cursor-not-allowed');
+      } else {
+        dateInput.classList.remove('opacity-70', 'cursor-not-allowed');
+      }
+
+      document.getElementById('pickerSearchInput').value = '';
+      document.getElementById('pickerSearchClear').classList.add('hidden');
+      updatePickerDateSubtitle();
+
+      const mask = document.getElementById('pickerModalMask');
+      if (mask.classList.contains('hidden')) {
+        pushNavState('picker');
+      }
+      mask.classList.remove('hidden');
+      mask.classList.add('flex');
+      renderPickerCurrentList();
+      renderOutfitPickerFilters();
+      renderOutfitPickerList();
+    }
+
+    function handlePickerDateChange() {
+      const val = document.getElementById('pickerDateInput').value;
+      if (val) {
+        pickerTargetDate = val;
+        updatePickerDateSubtitle();
+        renderPickerCurrentList();
+        renderOutfitPickerList();
+      }
+    }
+
+    function updatePickerDateSubtitle() {
+      document.getElementById('pickerTargetDateReadable').textContent = `目标日期：${formatReadableDate(pickerTargetDate)}`;
+    }
+
+    function closeOutfitPicker() {
+      const mask = document.getElementById('pickerModalMask');
+      mask.classList.add('hidden');
+      mask.classList.remove('flex');
+    }
+
+    function requestCloseOutfitPicker() {
+      closeOutfitPicker();
+      unwindNavHistory();
+    }
+
+    function closeOutfitPickerOnBg(e) {
+      if (e.target.id === 'pickerModalMask') requestCloseOutfitPicker();
+    }
+
+    function clearPickerSearch() {
+      document.getElementById('pickerSearchInput').value = '';
+      document.getElementById('pickerSearchClear').classList.add('hidden');
+      renderOutfitPickerList();
+    }
+
+    function renderPickerCurrentList() {
+      const listEl = document.getElementById('pickerCurrentList');
+      const countEl = document.getElementById('pickerCurrentCount');
+      const dayEntries = [];
+      items.forEach(item => {
+        if (!Array.isArray(item.historyDates)) return;
+        const cnt = item.historyDates.filter(d => d === pickerTargetDate).length;
+        if (cnt > 0) dayEntries.push({ item, cnt });
+      });
+
+      countEl.textContent = `${dayEntries.length} 件`;
+
+      if (dayEntries.length === 0) {
+        listEl.innerHTML = `<div class="text-[11.5px] text-zinc-400 bg-zinc-50 border border-zinc-200/70 rounded-xl py-2.5 text-center">该日期暂未记录任何单品</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayEntries.map(({ item, cnt }) => {
+        const displayIcon = item.icon || categoryEmoji[item.category] || '📦';
+        const thumbHtml = item.photo
+          ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+          : displayIcon;
+        const cntTag = cnt > 1 ? `<span class="text-[10px] bg-zinc-200 text-zinc-700 px-1.5 py-0.5 rounded ml-1">×${cnt}</span>` : '';
+
+        return `
+          <div class="flex items-center justify-between gap-2 bg-zinc-50 border border-zinc-200/80 rounded-xl px-2.5 py-1.5 select-none">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <div class="w-7 h-7 rounded-lg bg-white border border-zinc-200/60 flex items-center justify-center text-sm overflow-hidden shrink-0">
+                ${thumbHtml}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-[12px] font-semibold text-zinc-900 truncate">${escapeHtml(item.name)}${cntTag}</div>
+                <div class="text-[10px] text-zinc-500">${escapeHtml(item.category)} · 单次 ¥${getUnitCost(item).toFixed(2)}</div>
+              </div>
+            </div>
+            <button type="button" onclick="removeOutfitEntry('${item.id}', '${pickerTargetDate}')" class="px-2 py-0.5 rounded-md border border-zinc-200 bg-white hover:bg-red-50 hover:border-red-200 text-zinc-500 hover:text-red-600 text-[11px] font-medium shrink-0 transition">
+              移除
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setPickerSeasonFilter(s) {
+      pickerSeasonFilter = (pickerSeasonFilter === s && s !== 'all') ? 'all' : s;
+      renderOutfitPickerFilters();
+      renderOutfitPickerList();
+    }
+
+    function setPickerCatFilter(c) {
+      pickerCatFilter = (pickerCatFilter === c && c !== 'all') ? 'all' : c;
+      renderOutfitPickerFilters();
+      renderOutfitPickerList();
+    }
+
+    function renderOutfitPickerFilters() {
+      const sContainer = document.getElementById('pickerSeasonPills');
+      const cContainer = document.getElementById('pickerCatPills');
+
+      const pillActive = 'shrink-0 px-2.5 py-1 rounded-full text-[11.5px] leading-tight font-medium bg-zinc-900 text-white border border-zinc-900 transition';
+      const pillNormal = 'shrink-0 px-2.5 py-1 rounded-full text-[11.5px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition';
+
+      const seasons = [
+        { key: 'all', label: '全部季节' },
+        { key: 'universal', label: '四季通用' },
+        { key: 'winter', label: '冬季专属' },
+        { key: 'summer', label: '夏季专属' }
+      ];
+      sContainer.innerHTML = seasons.map(s =>
+        `<button type="button" onclick="setPickerSeasonFilter('${s.key}')" class="${pickerSeasonFilter === s.key ? pillActive : pillNormal}">${s.label}</button>`
+      ).join('');
+
+      const allCats = [...DEFAULT_CATEGORIES, ...customCategories];
+      items.forEach(it => {
+        if (it.category && !allCats.includes(it.category)) allCats.push(it.category);
+      });
+
+      cContainer.innerHTML = [
+        `<button type="button" onclick="setPickerCatFilter('all')" class="${pickerCatFilter === 'all' ? pillActive : pillNormal}">全部类别</button>`,
+        ...allCats.map(cat =>
+          `<button type="button" onclick="setPickerCatFilter('${escapeHtml(cat)}')" class="${pickerCatFilter === cat ? pillActive : pillNormal}">${escapeHtml(cat)}</button>`
+        )
+      ].join('');
+    }
+
+    function renderOutfitPickerList() {
+      const q = document.getElementById('pickerSearchInput').value.trim().toLowerCase();
+      const clearBtn = document.getElementById('pickerSearchClear');
+      if (q) {
+        clearBtn.classList.remove('hidden');
+        clearBtn.classList.add('flex');
+      } else {
+        clearBtn.classList.add('hidden');
+        clearBtn.classList.remove('flex');
+      }
+
+      const container = document.getElementById('pickerItemList');
+
+      const isFiltering = q !== '' || pickerSeasonFilter !== 'all' || pickerCatFilter !== 'all';
+      if (!isFiltering) {
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-6 px-4 text-zinc-400">
+            <div class="text-xl mb-1">🔍</div>
+            <div class="text-[12px] font-medium text-zinc-600">按标签筛选或搜索添加衣物</div>
+            <div class="text-[10.5px] mt-0.5">输入关键词或点击季节/分类胶囊筛选后计入</div>
+          </div>
+        `;
+        return;
+      }
+
+      const matched = items.filter(item => {
+        if (!matchSearch(item, q)) return false;
+        if (pickerCatFilter !== 'all' && item.category !== pickerCatFilter) return false;
+        if (pickerSeasonFilter !== 'all') {
+          const itemSeason = item.season || 'all';
+          if (pickerSeasonFilter === 'universal' && itemSeason !== 'all') return false;
+          if (pickerSeasonFilter === 'winter' && itemSeason !== 'winter') return false;
+          if (pickerSeasonFilter === 'summer' && itemSeason !== 'summer') return false;
+        }
+        return true;
+      });
+
+      if (matched.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-zinc-400">没有符合当前筛选条件的物品</div>`;
+        return;
+      }
+
+      container.innerHTML = matched.map(item => {
+        const displayIcon = item.icon || categoryEmoji[item.category] || '📦';
+        const thumbHtml = item.photo
+          ? `<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+          : displayIcon;
+        const alreadyCount = Array.isArray(item.historyDates)
+          ? item.historyDates.filter(d => d === pickerTargetDate).length
+          : 0;
+
+        let seasonBadge = '';
+        if (item.season === 'winter') seasonBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 font-semibold ml-1">冬</span>`;
+        if (item.season === 'summer') seasonBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 font-semibold ml-1">夏</span>`;
+
+        return `
+          <div class="flex items-center justify-between gap-2.5 bg-zinc-50 hover:bg-zinc-100/80 border border-zinc-200/80 rounded-xl p-2 transition select-none">
+            <div class="w-9 h-9 rounded-lg bg-white border border-zinc-200/60 flex items-center justify-center text-base overflow-hidden shrink-0">
+              ${thumbHtml}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="text-[12.5px] font-semibold text-zinc-900 break-words leading-snug">
+                ${escapeHtml(item.name)}${seasonBadge}
+              </div>
+              <div class="text-[10.5px] text-zinc-500 mt-0.5">
+                ${escapeHtml(item.category)} · 单次 ¥${getUnitCost(item).toFixed(2)}
+                ${alreadyCount > 0 ? `<span class="text-zinc-900 font-semibold ml-1">（已记 ${alreadyCount} 次）</span>` : ''}
+              </div>
+            </div>
+            <button type="button" onclick="logItemToDate('${item.id}', '${pickerTargetDate}')" class="px-2.5 py-1 rounded-lg ${alreadyCount > 0 ? 'bg-zinc-700 text-white' : 'bg-zinc-900 text-white'} text-xs font-semibold shrink-0 active:scale-95 transition">
+              + 记入
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function logItemToDate(itemId, dateStr) {
+      const item = items.find(i => i.id === itemId);
+      if (!item || !dateStr) return;
+
+      if (!Array.isArray(item.historyDates)) item.historyDates = [];
+      item.historyDates.push(dateStr);
+      item.count = (Number(item.count) || 0) + 1;
+      if (dateStr === todayStr()) {
+        item.lastUsedTs = Date.now();
+        item.lastUsedDate = dateStr;
+      } else {
+        syncItemFromHistory(item);
+      }
+
+      saveToStorage();
+      render();
+      renderPickerCurrentList();
+      renderOutfitPickerList();
+      if (!document.getElementById('calendarModalMask').classList.contains('hidden')) {
+        selectedCalDate = dateStr;
+        const [y, m] = dateStr.split('-').map(Number);
+        if (y && m) {
+          calViewYear = y;
+          calViewMonth = m - 1;
+        }
+        renderCalendarModal();
+      }
+      showToast(`已将「${item.name}」计入 ${dateStr}`);
+    }
+
+    // ==================== 添加/编辑物品弹窗（仅主列表可用） ====================
     function renderIconOptions() {
       const grid = document.getElementById('iconGrid');
       if (!grid) return;
@@ -934,7 +1890,7 @@
         return `
           <button type="button" onclick="selectCategory('${escapeHtml(cat)}')" class="px-2.5 py-1.5 rounded-lg text-xs border inline-flex items-center gap-1 transition ${active ? 'bg-zinc-900 text-white border-zinc-900 font-semibold' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'}">
             <span>${escapeHtml(cat)}</span>
-            ${isCustom ? `<span onclick="event.stopPropagation();removeCustomCat('${escapeHtml(cat)}')" class="opacity-60 hover:opacity-100 text-[10px] pl-0.5">✕</span>` : ''}
+            ${isCustom ? `<span onclick="event.stopPropagation();removeCustomCat('${escapeHtml(cat)}')" class="opacity-60 hover:opacity-100 text-[10px] pl-0.5">×</span>` : ''}
           </button>
         `;
       }).join('') + `
@@ -1000,6 +1956,7 @@
     }
 
     function openModal(id = null) {
+      if (scheduleMode) return;
       editingId = id;
       const mask = document.getElementById('modalMask');
       const delBtn = document.getElementById('btnDelete');
@@ -1026,7 +1983,7 @@
         document.getElementById('customSymbolInput').value = currentPhotoBase64 ? '' : selectedIcon;
         delBtn.classList.remove('hidden');
       } else {
-        document.getElementById('modalTitle').textContent = '添加新物品';
+        document.getElementById('modalTitle').textContent = '记录新物品';
         document.getElementById('itemName').value = '';
         document.getElementById('itemPrice').value = '';
         document.getElementById('itemCount').value = '0';
@@ -1041,6 +1998,9 @@
 
       updateMediaPreview();
       renderCategoryChips();
+      if (mask.classList.contains('hidden')) {
+        pushNavState('modal');
+      }
       mask.classList.remove('hidden');
       mask.classList.add('flex');
     }
@@ -1051,8 +2011,13 @@
       mask.classList.remove('flex');
     }
 
+    function requestCloseModal() {
+      closeModal();
+      unwindNavHistory();
+    }
+
     function closeModalOnBg(e) {
-      if (e.target.id === 'modalMask') closeModal();
+      if (e.target.id === 'modalMask') requestCloseModal();
     }
 
     function clearPhoto() {
@@ -1109,8 +2074,13 @@
             photo: currentPhotoBase64,
             note
           });
+          if (count === 0) {
+            item.historyDates = [];
+          }
+          syncItemFromHistory(item);
         }
       } else {
+        const today = todayStr();
         items.unshift({
           id: String(Date.now()),
           name,
@@ -1121,17 +2091,15 @@
           icon: selectedIcon || '📦',
           photo: currentPhotoBase64,
           note,
+          historyDates: count > 0 ? [today] : [],
           lastUsedTs: count > 0 ? Date.now() : 0,
-          lastUsedDate: count > 0 ? todayStr() : '',
-          todayClicks: count > 0 ? 1 : 0,
-          prevUsedTs: 0,
-          prevUsedDate: ''
+          lastUsedDate: count > 0 ? today : ''
         });
       }
 
       saveToStorage();
       render();
-      closeModal();
+      requestCloseModal();
       showToast('保存成功');
     }
 
@@ -1140,12 +2108,12 @@
       items = items.filter(i => i.id !== editingId);
       saveToStorage();
       render();
-      closeModal();
+      requestCloseModal();
       showToast('已删除');
     }
 
     function exportData() {
-      const payload = { items, customCategories };
+      const payload = { items, customCategories, showNotes };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1171,10 +2139,15 @@
               customCategories = parsed.customCategories;
               localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(customCategories));
             }
+            if (typeof parsed.showNotes === 'boolean') {
+              showNotes = parsed.showNotes;
+              localStorage.setItem(SHOW_NOTES_KEY, showNotes ? '1' : '0');
+            }
           } else {
             showToast('文件格式不正确');
             return;
           }
+          items.forEach(syncItemFromHistory);
           saveToStorage();
           render();
           showToast('数据导入成功');
@@ -1187,7 +2160,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
