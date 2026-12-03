@@ -107,6 +107,14 @@
     .float-plus {
       animation: floatBadge 0.6s ease-out forwards;
     }
+
+    /* 右侧设置抽屉滑入动效 */
+    #settingsPanel {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #settingsModalMask.open #settingsPanel {
+      transform: translateX(0);
+    }
   </style>
 </head>
 <body class="min-h-screen w-full overflow-x-hidden flex justify-center bg-[#f8f8f9]">
@@ -115,32 +123,24 @@
   <div class="w-full max-w-[420px] mx-auto min-h-screen bg-[#f8f8f9] sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[30px] sm:shadow-xl sm:border sm:border-zinc-200/80 relative pb-24 overflow-x-hidden">
     <div class="px-3.5 pt-4 pb-3 w-full">
 
-      <!-- 1. 顶部栏：完整不截断标题 Cost Per Wear + 季节标识 + 导出/导入备份 -->
+      <!-- 1. 顶部栏：完整不截断标题 Cost Per Wear + 季节标识 + 右侧设置按钮 -->
       <header class="flex items-center justify-between gap-2 mb-3">
         <div class="flex items-baseline gap-1.5 shrink-0">
           <h1 class="text-[20px] font-bold tracking-tight text-zinc-900 whitespace-nowrap">Cost Per Wear</h1>
           <span id="seasonStatusLabel" class="text-[12px] font-medium text-zinc-400 whitespace-nowrap"></span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="exportData()" class="px-2.5 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition whitespace-nowrap">
-            导出
-          </button>
-          <button type="button" onclick="document.getElementById('importFile').click()" class="px-2.5 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition whitespace-nowrap">
-            导入
-          </button>
-          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
-        </div>
+        <button type="button" onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 bg-white text-[12px] font-medium text-zinc-700 hover:bg-zinc-50 active:scale-95 transition whitespace-nowrap shrink-0 shadow-2xs">
+          <svg class="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>设置</span>
+        </button>
       </header>
 
-      <!-- 2. 常驻非当季自动隐藏提示条 -->
-      <div id="seasonBanner" class="hidden bg-zinc-200/75 text-zinc-600 text-[12px] px-3.5 py-2 rounded-xl mb-2.5 items-center justify-between">
-        <span id="hiddenSeasonText" class="truncate pr-2">已隐藏 0 件非当季衣物</span>
-        <button id="toggleAllSeasonBtn" type="button" onclick="toggleShowAllSeasons()" class="text-zinc-900 font-semibold underline shrink-0">点击展开</button>
-      </div>
-
-      <!-- 3. 多维度实时搜索框 + 全局备注切换按钮 -->
-      <div class="flex items-center gap-2 mb-2.5">
-        <div class="relative flex-1 min-w-0">
+      <!-- 2. 多维度实时搜索框（全宽清爽布局） -->
+      <div class="mb-2.5">
+        <div class="relative w-full">
           <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -148,12 +148,9 @@
           <input id="searchInput" type="text" placeholder="搜名称、分类、备注、季节..." oninput="handleSearch()" class="w-full h-9 pl-9 pr-8 rounded-xl border border-zinc-200 bg-white text-[13px] text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900 transition" />
           <button id="searchClear" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center leading-none">×</button>
         </div>
-        <button id="toggleNotesBtn" type="button" onclick="toggleGlobalNotes()" class="px-2.5 py-2 rounded-xl text-[12px] leading-none font-medium border transition whitespace-nowrap shrink-0">
-          隐藏备注
-        </button>
       </div>
 
-      <!-- 4. 两行等高组合筛选胶囊（日程模式下隐藏） -->
+      <!-- 3. 两行等高组合筛选胶囊（日程模式下隐藏） -->
       <div id="filterSection" class="flex flex-col gap-1.5 mb-3">
         <!-- 第一行：季节完整名称筛选 -->
         <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
@@ -161,39 +158,40 @@
         <div id="catFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <!-- 5. 双情报条：今日穿搭（小） & 吃灰预警 TOP 10（大）非对称比例布局（日程模式下隐藏） -->
-      <section id="intelSection" class="grid grid-cols-[2fr_3fr] gap-2.5 mb-3 items-stretch w-full">
-        <!-- 左侧：今日穿搭卡片（紧凑左栏） -->
-        <div id="todayCard" onclick="toggleScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
-          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-zinc-500 mb-1">
+      <!-- 4. 双情报条：今日穿搭（小） & 吃灰预警 TOP 10（大）非对称比例布局（日程模式下隐藏） -->
+      <section id="intelSection" class="grid grid-cols-[1.12fr_1.88fr] gap-2.5 mb-3 items-stretch w-full">
+        <!-- 左侧：今日穿搭卡片（紧凑左栏，直接展示今日衣物图标/缩略图） -->
+        <div id="todayCard" onclick="toggleScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200/90 shadow-xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-zinc-500 mb-1.5">
             <span class="truncate">今日穿搭</span>
             <button type="button" onclick="event.stopPropagation(); openCalendarModal()" class="text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/80 px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0 transition">日历 ›</button>
           </div>
-          <div class="min-w-0">
-            <div class="flex items-baseline justify-between gap-1">
-              <div id="todayCount" class="text-[16px] font-bold text-zinc-900 leading-tight truncate">0 件</div>
-              <div id="todayThumbs" class="flex items-center -space-x-1 shrink-0"></div>
-            </div>
-            <div id="todayCost" class="text-[11px] font-semibold text-emerald-600 truncate mt-0.5">日均 ¥0.00</div>
+          <!-- 今日衣物图标行 -->
+          <div id="todayIconsRow" class="flex items-center gap-1 min-h-[26px] my-0.5 overflow-hidden">
+            <span class="text-[11px] text-zinc-400">暂未记录</span>
+          </div>
+          <div class="flex items-baseline justify-between gap-1 mt-1">
+            <span id="todayCount" class="text-[12px] font-bold text-zinc-900 leading-tight shrink-0">0 件</span>
+            <span id="todayCost" class="text-[10.5px] font-semibold text-emerald-600 truncate">日均 ¥0.00</span>
           </div>
         </div>
 
-        <!-- 右侧：暖灰单圆点自动/手动左右滑动排行榜 TOP 10（宽敞右栏） -->
-        <div id="calendarCard" style="touch-action: pan-y;" class="min-w-0 bg-stone-100/90 rounded-2xl border border-stone-200/80 shadow-2xs overflow-hidden flex flex-col relative select-none">
-          <div class="bg-stone-200/60 border-b border-stone-200/80 text-stone-700 px-2.5 py-1 text-[11px] font-semibold flex items-center justify-between">
+        <!-- 右侧：纯白底吃灰预警 TOP 10 自动/手动左右滑动卡片（宽敞右栏） -->
+        <div id="calendarCard" style="touch-action: pan-y;" class="min-w-0 bg-white rounded-2xl border border-zinc-200/90 shadow-xs overflow-hidden flex flex-col relative select-none">
+          <div class="bg-zinc-50/90 border-b border-zinc-100 text-zinc-600 px-2.5 py-1 text-[11px] font-semibold flex items-center justify-between">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-stone-500 inline-block shrink-0"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 inline-block shrink-0"></span>
               <span class="truncate">吃灰预警</span>
             </div>
             <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
-              <button type="button" title="上一件" onclick="manualStepCalendar(-1)" class="px-1.5 py-0.5 rounded text-stone-500 hover:bg-stone-200/80 active:text-stone-900 text-xs leading-none">‹</button>
-              <button type="button" title="下一件" onclick="manualStepCalendar(1)" class="px-1.5 py-0.5 rounded text-stone-500 hover:bg-stone-200/80 active:text-stone-900 text-xs leading-none">›</button>
+              <button type="button" title="上一件" onclick="manualStepCalendar(-1)" class="px-1.5 py-0.5 rounded text-zinc-400 hover:bg-zinc-200/70 active:text-zinc-900 text-xs leading-none">‹</button>
+              <button type="button" title="下一件" onclick="manualStepCalendar(1)" class="px-1.5 py-0.5 rounded text-zinc-400 hover:bg-zinc-200/70 active:text-zinc-900 text-xs leading-none">›</button>
             </div>
           </div>
 
-          <div id="calendarPage" onclick="handleCalendarClick()" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-center cursor-pointer overflow-hidden">
+          <div id="calendarPage" onclick="handleCalendarClick()" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-center cursor-pointer overflow-hidden bg-white">
             <div id="calContent" class="flex items-center gap-2 min-w-0">
-              <div class="w-[32px] h-[32px] rounded-lg bg-white/80 flex items-center justify-center text-base shrink-0">✨</div>
+              <div class="w-[34px] h-[34px] rounded-xl bg-zinc-100 flex items-center justify-center text-base shrink-0">✨</div>
               <div class="min-w-0 flex-1">
                 <div class="text-[12px] font-bold text-zinc-900 truncate">暂无衣物</div>
                 <div class="text-[10.5px] text-zinc-500 truncate">点击下方添加</div>
@@ -204,10 +202,10 @@
         </div>
       </section>
 
-      <!-- 模式状态栏（闲置天数排序提示 / 近期穿搭日程头部） -->
+      <!-- 模式状态栏（按闲置天数排序提示 / 近期穿搭日程头部） -->
       <div id="modeHeaderBar" class="hidden mb-3"></div>
 
-      <!-- 6. 主展示区域：物品卡片列表 OR 近期穿搭日程流 -->
+      <!-- 5. 主展示区域：物品卡片列表 OR 近期穿搭日程流 -->
       <main id="itemList" class="flex flex-col gap-2.5"></main>
     </div>
 
@@ -394,13 +392,71 @@
     </div>
   </div>
 
+  <!-- 10. 右侧滑出设置抽屉 -->
+  <div id="settingsModalMask" onclick="closeSettingsOnBg(event)" class="fixed inset-0 bg-black/40 backdrop-blur-[1px] hidden justify-end z-50">
+    <div id="settingsPanel" class="w-[290px] max-w-[84vw] h-full bg-white shadow-2xl border-l border-zinc-200/80 p-5 flex flex-col justify-between translate-x-full">
+      <div>
+        <!-- 设置抽屉顶部 -->
+        <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-zinc-100">
+          <h2 class="text-[16px] font-bold text-zinc-900">偏好设置</h2>
+          <button type="button" onclick="requestCloseSettingsModal()" aria-label="关闭设置" class="w-8 h-8 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 active:scale-90 text-zinc-600 text-[18px] leading-none flex items-center justify-center transition">×</button>
+        </div>
+
+        <!-- 开关组 -->
+        <div class="flex flex-col gap-3">
+          <!-- 开关 1：是否显示备注 -->
+          <div onclick="toggleGlobalNotes()" class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-50/90 border border-zinc-200/70 cursor-pointer active:scale-[0.99] transition select-none">
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-semibold text-zinc-900">显示衣物备注</div>
+              <div class="text-[11px] text-zinc-400 mt-0.5">在主列表卡片中展示备注信息</div>
+            </div>
+            <button type="button" id="switchShowNotes" role="switch" aria-checked="true" class="w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 flex items-center bg-[#10b981]">
+              <span id="knobShowNotes" class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform duration-200 translate-x-5"></span>
+            </button>
+          </div>
+
+          <!-- 开关 2：是否隐藏非当季衣物 -->
+          <div onclick="toggleHideOffSeason()" class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-50/90 border border-zinc-200/70 cursor-pointer active:scale-[0.99] transition select-none">
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-semibold text-zinc-900">隐藏非当季衣物</div>
+              <div id="settingsSeasonHint" class="text-[11px] text-zinc-400 mt-0.5">自动过滤反季专属单品</div>
+            </div>
+            <button type="button" id="switchHideOffSeason" role="switch" aria-checked="true" class="w-11 h-6 rounded-full p-0.5 transition-colors duration-200 shrink-0 flex items-center bg-[#10b981]">
+              <span id="knobHideOffSeason" class="w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform duration-200 translate-x-5"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 数据备份与恢复 -->
+        <div class="mt-6 pt-5 border-t border-zinc-100">
+          <div class="text-[12px] font-semibold text-zinc-500 mb-2.5">数据备份与恢复</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportData()" class="h-10 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 active:scale-95 text-[12.5px] font-semibold text-zinc-800 flex items-center justify-center gap-1.5 transition">
+              <span>导出备份</span>
+            </button>
+            <button type="button" onclick="document.getElementById('importFile').click()" class="h-10 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 active:scale-95 text-[12.5px] font-semibold text-zinc-800 flex items-center justify-center gap-1.5 transition">
+              <span>导入备份</span>
+            </button>
+          </div>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
+          <p class="text-[10.5px] text-zinc-400 mt-2 leading-relaxed">所有数据均保存在本地浏览器中，建议定期导出 JSON 文件备份以防清理缓存丢失。</p>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-zinc-300 pt-4">
+        Cost Per Wear · 极简穿衣记账
+      </div>
+    </div>
+  </div>
+
   <!-- 轻提示 Toast -->
-  <div id="toast" class="fixed bottom-[76px] left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white px-4 py-2 rounded-full text-xs z-50 opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
+  <div id="toast" class="fixed bottom-[76px] left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white px-4 py-2 rounded-full text-xs z-[60] opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
   <script>
     const STORAGE_KEY = 'cpw_items_v17';
     const CAT_STORAGE_KEY = 'cpw_custom_cats_v17';
     const SHOW_NOTES_KEY = 'cpw_show_notes_v17';
+    const HIDE_OFFSEASON_KEY = 'cpw_hide_offseason_v17';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const DEFAULT_CATEGORIES = ['上衣', '下装', '连体', '鞋靴', '箱包', '配饰', '数码', '其他'];
@@ -422,11 +478,11 @@
     let items = [];
     let customCategories = [];
     let showNotes = true;
+    let hideOffSeason = true;
     let currentSeasonFilter = 'all';
     let currentCatFilter = 'all';
     let viewMode = 'list'; // 'list' | 'idle' | 'schedule'
     let searchQuery = '';
-    let showAllSeasons = false;
     let editingId = null;
     let currentPhotoBase64 = '';
     let selectedIcon = '🧥';
@@ -477,10 +533,15 @@
     }
 
     function handleBackNavigation() {
+      const settingsMask = document.getElementById('settingsModalMask');
       const pickerMask = document.getElementById('pickerModalMask');
       const calMask = document.getElementById('calendarModalMask');
       const itemMask = document.getElementById('modalMask');
 
+      if (settingsMask && !settingsMask.classList.contains('hidden')) {
+        closeSettingsModal();
+        return true;
+      }
       if (!pickerMask.classList.contains('hidden')) {
         closeOutfitPicker();
         return true;
@@ -653,17 +714,98 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
 
+    function updateSettingsSwitchesUI() {
+      const swNotes = document.getElementById('switchShowNotes');
+      const knobNotes = document.getElementById('knobShowNotes');
+      if (swNotes && knobNotes) {
+        swNotes.setAttribute('aria-checked', showNotes ? 'true' : 'false');
+        if (showNotes) {
+          swNotes.classList.remove('bg-zinc-300');
+          swNotes.classList.add('bg-[#10b981]');
+          knobNotes.classList.add('translate-x-5');
+          knobNotes.classList.remove('translate-x-0');
+        } else {
+          swNotes.classList.remove('bg-[#10b981]');
+          swNotes.classList.add('bg-zinc-300');
+          knobNotes.classList.remove('translate-x-5');
+          knobNotes.classList.add('translate-x-0');
+        }
+      }
+
+      const swSeason = document.getElementById('switchHideOffSeason');
+      const knobSeason = document.getElementById('knobHideOffSeason');
+      if (swSeason && knobSeason) {
+        swSeason.setAttribute('aria-checked', hideOffSeason ? 'true' : 'false');
+        if (hideOffSeason) {
+          swSeason.classList.remove('bg-zinc-300');
+          swSeason.classList.add('bg-[#10b981]');
+          knobSeason.classList.add('translate-x-5');
+          knobSeason.classList.remove('translate-x-0');
+        } else {
+          swSeason.classList.remove('bg-[#10b981]');
+          swSeason.classList.add('bg-zinc-300');
+          knobSeason.classList.remove('translate-x-5');
+          knobSeason.classList.add('translate-x-0');
+        }
+      }
+
+      const hintEl = document.getElementById('settingsSeasonHint');
+      if (hintEl) {
+        const offCount = items.filter(isItemOffSeason).length;
+        hintEl.textContent = offCount > 0 ? `当前共有 ${offCount} 件非当季衣物` : '自动过滤反季专属单品';
+      }
+    }
+
+    function openSettingsModal() {
+      const mask = document.getElementById('settingsModalMask');
+      if (!mask) return;
+      updateSettingsSwitchesUI();
+      if (mask.classList.contains('hidden')) {
+        pushNavState('settings');
+      }
+      mask.classList.remove('hidden');
+      mask.classList.add('flex');
+      requestAnimationFrame(() => {
+        mask.classList.add('open');
+      });
+    }
+
+    function closeSettingsModal() {
+      const mask = document.getElementById('settingsModalMask');
+      if (!mask) return;
+      mask.classList.remove('open');
+      setTimeout(() => {
+        mask.classList.add('hidden');
+        mask.classList.remove('flex');
+      }, 240);
+    }
+
+    function requestCloseSettingsModal() {
+      closeSettingsModal();
+      unwindNavHistory();
+    }
+
+    function closeSettingsOnBg(e) {
+      if (e.target.id === 'settingsModalMask') {
+        requestCloseSettingsModal();
+      }
+    }
+
     function toggleGlobalNotes() {
       showNotes = !showNotes;
       localStorage.setItem(SHOW_NOTES_KEY, showNotes ? '1' : '0');
+      updateSettingsSwitchesUI();
       render();
       showToast(showNotes ? '已开启显示备注' : '已隐藏备注');
     }
 
-    function toggleShowAllSeasons() {
-      showAllSeasons = !showAllSeasons;
+    function toggleHideOffSeason() {
+      hideOffSeason = !hideOffSeason;
+      localStorage.setItem(HIDE_OFFSEASON_KEY, hideOffSeason ? '1' : '0');
       calIndex = 0;
+      updateSettingsSwitchesUI();
       render();
+      showToast(hideOffSeason ? '已隐藏非当季衣物' : '已显示全部季节衣物');
     }
 
     function init() {
@@ -672,6 +814,11 @@
       const savedNotesFlag = localStorage.getItem(SHOW_NOTES_KEY);
       if (savedNotesFlag !== null) {
         showNotes = savedNotesFlag === '1';
+      }
+
+      const savedOffSeasonFlag = localStorage.getItem(HIDE_OFFSEASON_KEY);
+      if (savedOffSeasonFlag !== null) {
+        hideOffSeason = savedOffSeasonFlag === '1';
       }
 
       const savedCats = localStorage.getItem(CAT_STORAGE_KEY) || localStorage.getItem('cpw_custom_cats_v16');
@@ -798,6 +945,7 @@
 
       setupCalendarSwipe();
       setupEdgeSwipeBack();
+      updateSettingsSwitchesUI();
       render();
       startCalendarLoop();
     }
@@ -941,47 +1089,12 @@
       const seasonLabelMap = { winter: '冬季', summer: '夏季', spring: '春季', autumn: '秋季' };
       document.getElementById('seasonStatusLabel').textContent = `· ${seasonLabelMap[curSeason]}`;
 
-      // 更新全局备注开关状态（日程模式下隐藏备注开关，避免误导）
-      const noteBtn = document.getElementById('toggleNotesBtn');
-      if (noteBtn) {
-        if (viewMode === 'schedule') {
-          noteBtn.classList.add('hidden');
-        } else {
-          noteBtn.classList.remove('hidden');
-          if (showNotes) {
-            noteBtn.textContent = '隐藏备注';
-            noteBtn.className = 'px-2.5 py-2 rounded-xl text-[12px] leading-none font-medium bg-zinc-900 text-white border border-zinc-900 transition whitespace-nowrap shrink-0';
-          } else {
-            noteBtn.textContent = '显示备注';
-            noteBtn.className = 'px-2.5 py-2 rounded-xl text-[12px] leading-none font-medium bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-50 transition whitespace-nowrap shrink-0';
-          }
-        }
-      }
-
       renderFilterBars();
-
-      // 非当季衣物常驻提示条（日程模式下隐藏）
-      const offSeasonItems = items.filter(isItemOffSeason);
-      const banner = document.getElementById('seasonBanner');
-      if (offSeasonItems.length > 0 && viewMode !== 'schedule') {
-        banner.classList.remove('hidden');
-        banner.classList.add('flex');
-        if (showAllSeasons) {
-          document.getElementById('hiddenSeasonText').textContent = `已展开全部季节衣物（含 ${offSeasonItems.length} 件非当季）`;
-          document.getElementById('toggleAllSeasonBtn').textContent = '点击收起';
-        } else {
-          document.getElementById('hiddenSeasonText').textContent = `已隐藏 ${offSeasonItems.length} 件非当季衣物`;
-          document.getElementById('toggleAllSeasonBtn').textContent = '点击展开';
-        }
-      } else {
-        banner.classList.add('hidden');
-        banner.classList.remove('flex');
-      }
 
       const isExplicitSeasonTag = currentSeasonFilter === 'winter' || currentSeasonFilter === 'summer';
       const visibleItems = items.filter(item => {
         if (searchQuery || isExplicitSeasonTag) return true;
-        if (!showAllSeasons && isItemOffSeason(item)) return false;
+        if (hideOffSeason && isItemOffSeason(item)) return false;
         return true;
       });
 
@@ -989,6 +1102,29 @@
       const todayTotalCost = todayItems.reduce((sum, i) => sum + getUnitCost(i), 0);
       document.getElementById('todayCount').textContent = `${todayItems.length} 件`;
       document.getElementById('todayCost').textContent = `日均 ¥${todayTotalCost.toFixed(2)}`;
+
+      // 更新“今日穿搭”小窗口内的今日衣物图标列表
+      const todayIconsRow = document.getElementById('todayIconsRow');
+      if (todayIconsRow) {
+        if (todayItems.length === 0) {
+          todayIconsRow.innerHTML = `<span class="text-[11px] text-zinc-400">暂未记录</span>`;
+        } else {
+          const maxShow = 3;
+          const shown = todayItems.slice(0, maxShow);
+          const extraCount = todayItems.length - maxShow;
+          const badgesHtml = shown.map(it => {
+            const ic = it.icon || categoryEmoji[it.category] || '📦';
+            if (it.photo) {
+              return `<div class="w-6 h-6 rounded-md bg-zinc-100 border border-zinc-200/70 overflow-hidden shrink-0"><img src="${it.photo}" alt="${escapeHtml(it.name)}" class="w-full h-full object-cover" /></div>`;
+            }
+            return `<div class="w-6 h-6 rounded-md bg-zinc-100 border border-zinc-200/60 flex items-center justify-center text-[13px] shrink-0">${ic}</div>`;
+          }).join('');
+          const extraHtml = extraCount > 0
+            ? `<span class="text-[10px] font-semibold text-zinc-500 bg-zinc-100 px-1.5 py-0.5 rounded-md shrink-0">+${extraCount}</span>`
+            : '';
+          todayIconsRow.innerHTML = badgesHtml + extraHtml;
+        }
+      }
 
       const calCard = document.getElementById('calendarCard');
       if (viewMode === 'idle') {
@@ -1044,7 +1180,7 @@
         modeHeaderBar.classList.remove('hidden');
         modeHeaderBar.innerHTML = `
           <div class="bg-zinc-900 text-white rounded-2xl px-3.5 py-2 flex items-center justify-between">
-            <span class="text-[12px] font-semibold">闲置天数排序（由久到近）</span>
+            <span class="text-[12px] font-semibold">按闲置天数排序</span>
             <button type="button" onclick="toggleDustyFilterMode()" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded-full font-medium transition">退出筛选</button>
           </div>
         `;
