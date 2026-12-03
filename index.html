@@ -150,32 +150,38 @@
         </div>
       </div>
 
-      <!-- 3. 两行等高组合筛选胶囊（日程模式下隐藏） -->
+      <!-- 3. 两行精简筛选胶囊（进入日程模式后自动隐藏） -->
       <div id="filterSection" class="flex flex-col gap-1.5 mb-3">
-        <!-- 第一行：季节完整名称筛选 -->
+        <!-- 第一行：完整季节名称胶囊 -->
         <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-        <!-- 第二行：左侧固定“全部类别” + 右侧横向可滑动自定义与预设分类 -->
+        <!-- 第二行：左侧固定“全部类别”（无右侧竖线） + 右侧横向可滑动自定义与预设分类 -->
         <div id="catFilterBar" class="flex items-center gap-1.5 w-full">
-          <div id="catPinnedWrap" class="shrink-0 flex items-center pr-1.5 border-r border-zinc-200/80"></div>
+          <div id="catPinnedWrap" class="shrink-0 flex items-center"></div>
           <div id="catScrollPills" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
       </div>
 
       <!-- 4. 双情报条：今日穿搭（小） & 吃灰预警 TOP 10（大）非对称比例布局（日程模式下隐藏） -->
       <section id="intelSection" class="grid grid-cols-[1.12fr_1.88fr] gap-2.5 mb-3 items-stretch w-full">
-        <!-- 左侧：今日穿搭卡片（去掉“日历 ›”，标题完整不截断，中间展示今日穿衣图标，底部清晰展示件数与日均花费） -->
+        <!-- 左侧：今日穿搭卡片（深色加粗标题 + 右上角精致日历图标入口 + 中间今日穿衣图标 + 底部干净件数） -->
         <div id="todayCard" onclick="toggleScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200/90 shadow-xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-1">
-            <span class="whitespace-nowrap">今日穿搭</span>
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="text-[12px] font-bold text-zinc-900 whitespace-nowrap">今日穿搭</span>
+            <button type="button" onclick="event.stopPropagation(); openCalendarModal()" title="日历模式" aria-label="打开日历模式" class="w-6 h-6 -mr-1 -mt-0.5 rounded-lg hover:bg-zinc-100 active:bg-zinc-200/70 text-zinc-600 hover:text-zinc-900 flex items-center justify-center shrink-0 transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </button>
           </div>
           <!-- 今日衣物图标行 -->
           <div id="todayIconsRow" class="flex items-center gap-1 min-h-[26px] my-0.5 overflow-hidden">
-            <span class="text-[11px] text-zinc-400">暂未记录</span>
+            <span class="text-[11px] text-zinc-400">点击记录穿搭</span>
           </div>
-          <div class="flex items-baseline gap-1 mt-1 min-w-0">
-            <span id="todayCount" class="text-[11.5px] font-bold text-zinc-900 leading-tight whitespace-nowrap shrink-0">0 件</span>
-            <span class="text-[10px] text-zinc-300 shrink-0">·</span>
-            <span id="todayCost" class="text-[11px] font-semibold text-emerald-600 leading-tight whitespace-nowrap">日均 ¥0.0</span>
+          <div class="flex items-center mt-1 min-w-0">
+            <span id="todayCount" class="text-[11.5px] font-semibold text-zinc-600 leading-tight whitespace-nowrap truncate">0 件 · 未记录</span>
           </div>
         </div>
 
@@ -651,9 +657,12 @@
       const dt = new Date(y, m - 1, d);
       const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
       const wd = weekdays[dt.getDay()];
-      if (dateStr === today) return `今天 · ${m}月${d}日 (${wd})`;
-      if (dateStr === yesterday) return `昨天 · ${m}月${d}日 (${wd})`;
-      return `${y}年${m}月${d}日 · ${wd}`;
+      const mmdd = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      if (dateStr === today) return `今天 · ${mmdd} · ${wd}`;
+      if (dateStr === yesterday) return `昨天 · ${mmdd} · ${wd}`;
+      const curYear = new Date().getFullYear();
+      if (y === curYear) return `${mmdd} · ${wd}`;
+      return `${y}-${mmdd} · ${wd}`;
     }
 
     function getCurrentSeason() {
@@ -1104,15 +1113,16 @@
       });
 
       const todayItems = items.filter(i => Array.isArray(i.historyDates) && i.historyDates.includes(today));
-      const todayTotalCost = todayItems.reduce((sum, i) => sum + getUnitCost(i), 0);
-      document.getElementById('todayCount').textContent = `${todayItems.length} 件`;
-      document.getElementById('todayCost').textContent = `日均 ¥${todayTotalCost.toFixed(1)}`;
+      const todayCountEl = document.getElementById('todayCount');
+      if (todayCountEl) {
+        todayCountEl.textContent = todayItems.length === 0 ? '0 件 · 未记录' : `${todayItems.length} 件`;
+      }
 
       // 更新“今日穿搭”小窗口内的今日衣物图标列表（最多展示3个图标，超出显示+N）
       const todayIconsRow = document.getElementById('todayIconsRow');
       if (todayIconsRow) {
         if (todayItems.length === 0) {
-          todayIconsRow.innerHTML = `<span class="text-[11px] text-zinc-400">暂未记录</span>`;
+          todayIconsRow.innerHTML = `<span class="text-[11px] text-zinc-400">点击记录穿搭</span>`;
         } else {
           const maxShow = 3;
           const shown = todayItems.slice(0, maxShow);
@@ -1151,8 +1161,8 @@
 
       if (viewMode === 'schedule') {
         // 进入“近期穿搭”日程流后：隐藏筛选胶囊与两个情报小窗口
-        filterSection.classList.add('hidden');
-        intelSection.classList.add('hidden');
+        if (filterSection) filterSection.classList.add('hidden');
+        if (intelSection) intelSection.classList.add('hidden');
         modeHeaderBar.classList.remove('hidden');
         modeHeaderBar.innerHTML = `
           <div class="bg-white border border-zinc-200/90 rounded-2xl px-3 py-2 shadow-2xs flex items-center justify-between gap-2">
@@ -1178,8 +1188,8 @@
         return;
       }
 
-      filterSection.classList.remove('hidden');
-      intelSection.classList.remove('hidden');
+      if (filterSection) filterSection.classList.remove('hidden');
+      if (intelSection) intelSection.classList.remove('hidden');
 
       if (viewMode === 'idle') {
         modeHeaderBar.classList.remove('hidden');
