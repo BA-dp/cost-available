@@ -112,23 +112,20 @@
 <body class="min-h-screen w-full overflow-x-hidden flex justify-center bg-[#f8f8f9]">
 
   <!-- 主容器：窄屏自适应 max-w-[420px] -->
-  <div class="w-full max-w-[420px] min-h-screen bg-[#f8f8f9] sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[30px] sm:shadow-xl sm:border sm:border-zinc-200/80 relative pb-24 overflow-x-hidden">
+  <div class="w-full max-w-[420px] mx-auto min-h-screen bg-[#f8f8f9] sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[30px] sm:shadow-xl sm:border sm:border-zinc-200/80 relative pb-24 overflow-x-hidden">
     <div class="px-3.5 pt-4 pb-3 w-full">
 
-      <!-- 1. 顶部栏：Cost Per Wear + 全局备注切换 + 导出/导入备份 -->
-      <header class="flex items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-baseline gap-1.5 min-w-0">
-          <h1 class="text-[18.5px] font-extrabold tracking-tight text-zinc-900 truncate">Cost Per Wear</h1>
-          <span id="seasonStatusLabel" class="text-[10.5px] font-medium text-zinc-400 shrink-0"></span>
+      <!-- 1. 顶部栏：完整不截断标题 Cost Per Wear + 季节标识 + 导出/导入备份 -->
+      <header class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-baseline gap-1.5 shrink-0">
+          <h1 class="text-[20px] font-bold tracking-tight text-zinc-900 whitespace-nowrap">Cost Per Wear</h1>
+          <span id="seasonStatusLabel" class="text-[12px] font-medium text-zinc-400 whitespace-nowrap"></span>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="toggleNotesBtn" type="button" onclick="toggleGlobalNotes()" class="px-2 py-1 rounded-full text-[11px] font-semibold border transition">
-            显示备注
-          </button>
-          <button type="button" onclick="exportData()" class="px-2 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="exportData()" class="px-2.5 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition whitespace-nowrap">
             导出
           </button>
-          <button type="button" onclick="document.getElementById('importFile').click()" class="px-2 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">
+          <button type="button" onclick="document.getElementById('importFile').click()" class="px-2.5 py-1 rounded-full border border-zinc-200 bg-white text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition whitespace-nowrap">
             导入
           </button>
           <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
@@ -136,22 +133,27 @@
       </header>
 
       <!-- 2. 常驻非当季自动隐藏提示条 -->
-      <div id="seasonBanner" class="hidden bg-zinc-200/70 text-zinc-700 text-[11.5px] px-3 py-1.5 rounded-xl mb-2.5 items-center justify-between">
+      <div id="seasonBanner" class="hidden bg-zinc-200/75 text-zinc-600 text-[12px] px-3.5 py-2 rounded-xl mb-2.5 items-center justify-between">
         <span id="hiddenSeasonText" class="truncate pr-2">已隐藏 0 件非当季衣物</span>
         <button id="toggleAllSeasonBtn" type="button" onclick="toggleShowAllSeasons()" class="text-zinc-900 font-semibold underline shrink-0">点击展开</button>
       </div>
 
-      <!-- 3. 多维度实时搜索框 -->
-      <div class="relative mb-2.5">
-        <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input id="searchInput" type="text" placeholder="搜名称、分类、备注、季节..." oninput="handleSearch()" class="w-full h-9 pl-9 pr-8 rounded-xl border border-zinc-200 bg-white text-[13px] text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900 transition" />
-        <button id="searchClear" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center leading-none">×</button>
+      <!-- 3. 多维度实时搜索框 + 全局备注切换按钮 -->
+      <div class="flex items-center gap-2 mb-2.5">
+        <div class="relative flex-1 min-w-0">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" type="text" placeholder="搜名称、分类、备注、季节..." oninput="handleSearch()" class="w-full h-9 pl-9 pr-8 rounded-xl border border-zinc-200 bg-white text-[13px] text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900 transition" />
+          <button id="searchClear" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center leading-none">×</button>
+        </div>
+        <button id="toggleNotesBtn" type="button" onclick="toggleGlobalNotes()" class="px-2.5 py-2 rounded-xl text-[12px] leading-none font-medium border transition whitespace-nowrap shrink-0">
+          隐藏备注
+        </button>
       </div>
 
-      <!-- 4. 两行等高组合筛选胶囊 -->
+      <!-- 4. 两行等高组合筛选胶囊（日程模式下隐藏） -->
       <div id="filterSection" class="flex flex-col gap-1.5 mb-3">
         <!-- 第一行：季节完整名称筛选 -->
         <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
@@ -159,8 +161,8 @@
         <div id="catFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <!-- 5. 双情报条：今日穿搭 & 吃灰预警 TOP 10 左右滑动卡片 -->
-      <section style="grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.12fr);" class="grid gap-2 mb-3 items-stretch w-full">
+      <!-- 5. 双情报条：今日穿搭 & 吃灰预警 TOP 10 左右滑动卡片（日程模式下隐藏） -->
+      <section id="intelSection" class="grid grid-cols-2 gap-2.5 mb-3 items-stretch w-full">
         <!-- 左侧：今日穿搭卡片 -->
         <div id="todayCard" onclick="toggleScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
           <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-1">
@@ -177,21 +179,21 @@
         </div>
 
         <!-- 右侧：暖灰单圆点自动/手动左右滑动排行榜 TOP 10（无数字标号） -->
-        <div id="calendarCard" style="touch-action: pan-y;" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs overflow-hidden flex flex-col relative select-none">
-          <div class="bg-[#f4f4f5] border-b border-zinc-200/80 text-zinc-700 px-2.5 py-1 text-[11px] font-semibold flex items-center justify-between">
+        <div id="calendarCard" style="touch-action: pan-y;" class="min-w-0 bg-stone-100/90 rounded-2xl border border-stone-200/80 shadow-2xs overflow-hidden flex flex-col relative select-none">
+          <div class="bg-stone-200/60 border-b border-stone-200/80 text-stone-700 px-2.5 py-1 text-[11px] font-semibold flex items-center justify-between">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-zinc-500 inline-block shrink-0"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-stone-500 inline-block shrink-0"></span>
               <span class="truncate">吃灰预警</span>
             </div>
             <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
-              <button type="button" title="上一件" onclick="manualStepCalendar(-1)" class="px-1.5 py-0.5 rounded text-zinc-500 hover:bg-zinc-200/80 active:text-zinc-900 text-xs leading-none">‹</button>
-              <button type="button" title="下一件" onclick="manualStepCalendar(1)" class="px-1.5 py-0.5 rounded text-zinc-500 hover:bg-zinc-200/80 active:text-zinc-900 text-xs leading-none">›</button>
+              <button type="button" title="上一件" onclick="manualStepCalendar(-1)" class="px-1.5 py-0.5 rounded text-stone-500 hover:bg-stone-200/80 active:text-stone-900 text-xs leading-none">‹</button>
+              <button type="button" title="下一件" onclick="manualStepCalendar(1)" class="px-1.5 py-0.5 rounded text-stone-500 hover:bg-stone-200/80 active:text-stone-900 text-xs leading-none">›</button>
             </div>
           </div>
 
-          <div id="calendarPage" onclick="handleCalendarClick()" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-center bg-white cursor-pointer overflow-hidden">
+          <div id="calendarPage" onclick="handleCalendarClick()" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-center cursor-pointer overflow-hidden">
             <div id="calContent" class="flex items-center gap-2 min-w-0">
-              <div class="w-[32px] h-[32px] rounded-lg bg-zinc-100 flex items-center justify-center text-base shrink-0">✨</div>
+              <div class="w-[32px] h-[32px] rounded-lg bg-white/80 flex items-center justify-center text-base shrink-0">✨</div>
               <div class="min-w-0 flex-1">
                 <div class="text-[12px] font-bold text-zinc-900 truncate">暂无衣物</div>
                 <div class="text-[10.5px] text-zinc-500 truncate">点击下方添加</div>
@@ -203,7 +205,7 @@
       </section>
 
       <!-- 模式状态栏（闲置天数排序提示 / 近期穿搭日程头部） -->
-      <div id="modeHeaderBar" class="hidden mb-2.5"></div>
+      <div id="modeHeaderBar" class="hidden mb-3"></div>
 
       <!-- 6. 主展示区域：物品卡片列表 OR 近期穿搭日程流 -->
       <main id="itemList" class="flex flex-col gap-2.5"></main>
@@ -422,8 +424,7 @@
     let showNotes = true;
     let currentSeasonFilter = 'all';
     let currentCatFilter = 'all';
-    let dustyFilterMode = false;
-    let scheduleMode = false;
+    let viewMode = 'list'; // 'list' | 'idle' | 'schedule'
     let searchQuery = '';
     let showAllSeasons = false;
     let editingId = null;
@@ -492,14 +493,14 @@
         closeModal();
         return true;
       }
-      if (scheduleMode) {
-        scheduleMode = false;
+      if (viewMode === 'schedule') {
+        viewMode = 'list';
         updateSearchPlaceholder();
         render();
         return true;
       }
-      if (dustyFilterMode) {
-        dustyFilterMode = false;
+      if (viewMode === 'idle') {
+        viewMode = 'list';
         updateSearchPlaceholder();
         render();
         return true;
@@ -595,7 +596,8 @@
       const m = new Date().getMonth() + 1;
       if (m === 12 || m === 1 || m === 2) return 'winter';
       if (m >= 6 && m <= 8) return 'summer';
-      return 'mid';
+      if (m >= 3 && m <= 5) return 'spring';
+      return 'autumn';
     }
 
     function daysSince(ts) {
@@ -894,9 +896,8 @@
     }
 
     function toggleScheduleMode() {
-      scheduleMode = !scheduleMode;
-      if (scheduleMode) {
-        dustyFilterMode = false;
+      viewMode = viewMode === 'schedule' ? 'list' : 'schedule';
+      if (viewMode === 'schedule') {
         pushNavState('schedule');
       } else {
         unwindNavHistory();
@@ -906,18 +907,17 @@
     }
 
     function exitScheduleMode() {
-      if (!scheduleMode) return;
-      scheduleMode = false;
+      if (viewMode !== 'schedule') return;
+      viewMode = 'list';
       updateSearchPlaceholder();
       render();
       unwindNavHistory();
     }
 
     function toggleDustyFilterMode() {
-      dustyFilterMode = !dustyFilterMode;
-      if (dustyFilterMode) {
-        scheduleMode = false;
-        pushNavState('dusty');
+      viewMode = viewMode === 'idle' ? 'list' : 'idle';
+      if (viewMode === 'idle') {
+        pushNavState('idle');
       } else {
         unwindNavHistory();
       }
@@ -928,8 +928,8 @@
     function updateSearchPlaceholder() {
       const searchInput = document.getElementById('searchInput');
       if (!searchInput) return;
-      if (scheduleMode) {
-        searchInput.placeholder = '搜日程：物品名称、分类、备注或日期（如 12-03）...';
+      if (viewMode === 'schedule') {
+        searchInput.placeholder = '搜日程：物品名称、分类或日期（如 12-03）...';
       } else {
         searchInput.placeholder = '搜名称、分类、备注、季节...';
       }
@@ -938,27 +938,32 @@
     function render() {
       const today = todayStr();
       const curSeason = getCurrentSeason();
-      const seasonLabelMap = { winter: '冬季', summer: '夏季', mid: '春秋' };
+      const seasonLabelMap = { winter: '冬季', summer: '夏季', spring: '春季', autumn: '秋季' };
       document.getElementById('seasonStatusLabel').textContent = `· ${seasonLabelMap[curSeason]}`;
 
-      // 更新全局备注开关状态
+      // 更新全局备注开关状态（日程模式下隐藏备注开关，避免误导）
       const noteBtn = document.getElementById('toggleNotesBtn');
       if (noteBtn) {
-        if (showNotes) {
-          noteBtn.textContent = '隐藏备注';
-          noteBtn.className = 'px-2 py-1 rounded-full text-[11px] font-semibold bg-zinc-900 text-white border border-zinc-900 transition';
+        if (viewMode === 'schedule') {
+          noteBtn.classList.add('hidden');
         } else {
-          noteBtn.textContent = '显示备注';
-          noteBtn.className = 'px-2 py-1 rounded-full text-[11px] font-medium bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-50 transition';
+          noteBtn.classList.remove('hidden');
+          if (showNotes) {
+            noteBtn.textContent = '隐藏备注';
+            noteBtn.className = 'px-2.5 py-2 rounded-xl text-[12px] leading-none font-medium bg-zinc-900 text-white border border-zinc-900 transition whitespace-nowrap shrink-0';
+          } else {
+            noteBtn.textContent = '显示备注';
+            noteBtn.className = 'px-2.5 py-2 rounded-xl text-[12px] leading-none font-medium bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-50 transition whitespace-nowrap shrink-0';
+          }
         }
       }
 
       renderFilterBars();
 
-      // 非当季衣物常驻提示条
+      // 非当季衣物常驻提示条（日程模式下隐藏）
       const offSeasonItems = items.filter(isItemOffSeason);
       const banner = document.getElementById('seasonBanner');
-      if (offSeasonItems.length > 0) {
+      if (offSeasonItems.length > 0 && viewMode !== 'schedule') {
         banner.classList.remove('hidden');
         banner.classList.add('flex');
         if (showAllSeasons) {
@@ -996,15 +1001,8 @@
         }).join('');
       }
 
-      const todayCard = document.getElementById('todayCard');
-      if (scheduleMode) {
-        todayCard.classList.add('ring-2', 'ring-zinc-900', 'border-zinc-900');
-      } else {
-        todayCard.classList.remove('ring-2', 'ring-zinc-900', 'border-zinc-900');
-      }
-
       const calCard = document.getElementById('calendarCard');
-      if (dustyFilterMode) {
+      if (viewMode === 'idle') {
         calCard.classList.add('ring-2', 'ring-zinc-900', 'border-zinc-900');
       } else {
         calCard.classList.remove('ring-2', 'ring-zinc-900', 'border-zinc-900');
@@ -1017,18 +1015,21 @@
       renderCalendarCard(null);
 
       const filterSection = document.getElementById('filterSection');
+      const intelSection = document.getElementById('intelSection');
       const modeHeaderBar = document.getElementById('modeHeaderBar');
       const listEl = document.getElementById('itemList');
 
-      if (scheduleMode) {
+      if (viewMode === 'schedule') {
+        // 点击“今日穿搭”进入日程模式后：隐藏筛选胶囊与两个小窗口（今日穿搭、吃灰预警）
         filterSection.classList.add('hidden');
+        intelSection.classList.add('hidden');
         modeHeaderBar.classList.remove('hidden');
         modeHeaderBar.innerHTML = `
-          <div class="bg-white border border-zinc-200/90 rounded-2xl p-2.5 shadow-xs flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[14px] font-bold text-zinc-900 shrink-0">近期穿搭</span>
-              <button type="button" onclick="openCalendarModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-800 text-[11.5px] font-semibold shrink-0 transition">
-                <svg class="w-3.5 h-3.5 text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="bg-white border border-zinc-200/90 rounded-2xl px-3 py-2 shadow-2xs flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[14px] font-bold text-zinc-900 whitespace-nowrap">近期穿搭</span>
+              <button type="button" onclick="openCalendarModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zinc-100/90 hover:bg-zinc-200/80 text-zinc-700 text-[11px] font-medium whitespace-nowrap transition">
+                <svg class="w-3.5 h-3.5 text-zinc-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="16" y1="2" x2="16" y2="6"></line>
                   <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -1038,10 +1039,8 @@
               </button>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openOutfitPicker('${today}', false)" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-[11.5px] font-semibold active:scale-95 transition">+ 记一件</button>
-              <button type="button" onclick="exitScheduleMode()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-zinc-300 text-zinc-900 text-[11.5px] font-semibold shadow-2xs active:scale-95 transition">
-                <span>← 返回</span>
-              </button>
+              <button type="button" onclick="openOutfitPicker('${today}', false)" class="px-2.5 py-1 rounded-full bg-zinc-100/90 hover:bg-zinc-200/80 text-zinc-700 text-[11px] font-medium whitespace-nowrap active:scale-95 transition">+ 记一件</button>
+              <button type="button" onclick="exitScheduleMode()" class="px-3 py-1 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white text-[11px] font-medium whitespace-nowrap active:scale-95 transition">返回</button>
             </div>
           </div>
         `;
@@ -1050,13 +1049,14 @@
       }
 
       filterSection.classList.remove('hidden');
+      intelSection.classList.remove('hidden');
 
-      if (dustyFilterMode) {
+      if (viewMode === 'idle') {
         modeHeaderBar.classList.remove('hidden');
         modeHeaderBar.innerHTML = `
-          <div class="bg-zinc-900 text-white rounded-2xl px-3 py-2 flex items-center justify-between">
-            <span class="text-[12px] font-semibold">闲置天数排序</span>
-            <button type="button" onclick="toggleDustyFilterMode()" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-md font-medium">退出筛选</button>
+          <div class="bg-zinc-900 text-white rounded-2xl px-3.5 py-2 flex items-center justify-between">
+            <span class="text-[12px] font-semibold">闲置天数排序（由久到近）</span>
+            <button type="button" onclick="toggleDustyFilterMode()" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded-full font-medium transition">退出筛选</button>
           </div>
         `;
       } else {
@@ -1071,7 +1071,7 @@
       });
 
       // 点击吃灰预警卡片后：按闲置天数由久到近完整列出所有匹配物品（不限制30天，也不截断前10）
-      if (dustyFilterMode) {
+      if (viewMode === 'idle') {
         filtered = filtered.sort((a, b) => getIdleSortScore(b) - getIdleSortScore(a));
       }
 
@@ -1096,8 +1096,8 @@
           seasonBadge = `<span class="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded font-semibold bg-orange-50 text-orange-600 leading-none align-middle mr-1">夏</span>`;
         }
 
-        const idleTag = dustyFilterMode
-          ? `<span class="text-[10.5px] text-zinc-700 bg-zinc-200/80 px-2 py-0.5 rounded-md whitespace-nowrap font-semibold">${count === 0 ? '全新未穿' : `${daysSince(item.lastUsedTs)}天未穿`}</span>`
+        const idleTag = viewMode === 'idle'
+          ? `<span class="text-[10.5px] bg-amber-50 text-amber-700 border border-amber-200/90 px-2 py-0.5 rounded-md whitespace-nowrap font-semibold">${count === 0 ? '全新未穿' : `已闲置 ${daysSince(item.lastUsedTs)} 天`}</span>`
           : '';
 
         const costDisplay = count === 0
@@ -1107,6 +1107,18 @@
         const noteHtml = (showNotes && item.note)
           ? `<div class="text-[11px] text-zinc-500 bg-zinc-50 border border-zinc-100 rounded-lg px-2 py-1 mt-0.5 leading-snug break-words">${escapeHtml(item.note)}</div>`
           : '';
+
+        // 闲置天数排序模式下移除右侧 +1/-1 打卡按钮，仅允许点击卡片编辑物品信息
+        const actionColumnHtml = viewMode === 'idle'
+          ? `<div onclick="openModal('${item.id}')" class="text-zinc-300 text-base font-medium pl-1 shrink-0 cursor-pointer">›</div>`
+          : `
+            <div class="w-[38px] h-[54px] flex items-center justify-center shrink-0 relative">
+              <button id="plus-btn-${item.id}" type="button" onclick="incrementItem('${item.id}')" class="w-[38px] h-[30px] rounded-[9px] ${isToday ? 'bg-emerald-500 text-white' : 'bg-zinc-900 text-white'} text-[13px] font-bold flex items-center justify-center active:scale-90 transition">
+                +1
+              </button>
+              ${count > 0 ? `<button type="button" onclick="decrementItem('${item.id}')" class="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10.5px] leading-none text-zinc-400 hover:text-zinc-700 px-2 py-0.5 whitespace-nowrap">-1</button>` : ''}
+            </div>
+          `;
 
         return `
           <div class="w-full min-w-0 bg-white rounded-2xl px-3 py-3 border border-zinc-200 shadow-2xs flex items-center gap-2.5">
@@ -1131,19 +1143,14 @@
               ${noteHtml}
             </div>
 
-            <!-- 右侧操作区：与左侧图片等高，+1 严格水平居中，-1 位于正下方 -->
-            <div class="w-[38px] h-[54px] flex items-center justify-center shrink-0 relative">
-              <button id="plus-btn-${item.id}" type="button" onclick="incrementItem('${item.id}')" class="w-[38px] h-[30px] rounded-[9px] ${isToday ? 'bg-emerald-500 text-white' : 'bg-zinc-900 text-white'} text-[13px] font-bold flex items-center justify-center active:scale-90 transition">
-                +1
-              </button>
-              ${count > 0 ? `<button type="button" onclick="decrementItem('${item.id}')" class="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[10.5px] leading-none text-zinc-400 hover:text-zinc-700 px-2 py-0.5 whitespace-nowrap">-1</button>` : ''}
-            </div>
+            <!-- 右侧操作区 -->
+            ${actionColumnHtml}
           </div>
         `;
       }).join('');
     }
 
-    // 渲染主界面「近期穿搭日程流」
+    // 渲染主界面「近期穿搭日程流」（严格不显示衣物备注，严格只读物品元数据）
     function renderScheduleTimeline(container) {
       const dateMap = new Map();
       const today = todayStr();
@@ -1174,7 +1181,10 @@
 
         const displayEntries = !searchQuery || dateMatchesQuery
           ? allEntries
-          : allEntries.filter(e => matchSearch(e.item, searchQuery));
+          : allEntries.filter(e => {
+              const hay = `${e.item.name} ${e.item.category}`.toLowerCase();
+              return searchQuery.split(/\s+/).every(tok => hay.includes(tok));
+            });
 
         if (searchQuery && displayEntries.length === 0) {
           return;
@@ -1191,9 +1201,10 @@
                 : displayIcon;
               const unitCost = getUnitCost(item).toFixed(2);
               const countBadge = countOnDate > 1 ? `<span class="text-[10px] bg-zinc-100 text-zinc-600 px-1.5 py-0.5 rounded ml-1">×${countOnDate}</span>` : '';
-              const noteLine = (showNotes && item.note)
-                ? `<div class="text-[10.5px] text-zinc-400 truncate mt-0.5">${escapeHtml(item.note)}</div>`
-                : '';
+
+              let seasonTag = '';
+              if (item.season === 'winter') seasonTag = ' · 冬季';
+              else if (item.season === 'summer') seasonTag = ' · 夏季';
 
               return `
                 <div class="flex items-center gap-2.5 py-2 border-t border-zinc-100 first:border-t-0 select-none">
@@ -1205,9 +1216,8 @@
                       ${escapeHtml(item.name)}${countBadge}
                     </div>
                     <div class="text-[11px] text-zinc-500 mt-0.5">
-                      ${escapeHtml(item.category)} · 单次 ¥${unitCost}
+                      ${escapeHtml(item.category)}${seasonTag} · 单次 ¥${unitCost}
                     </div>
-                    ${noteLine}
                   </div>
                 </div>
               `;
@@ -1220,7 +1230,7 @@
                 <div class="text-[13px] font-bold text-zinc-900">${formatReadableDate(dStr)}</div>
                 <div class="text-[11px] text-zinc-500">${displayEntries.length} 件单品 · 日均 ¥${dayTotal.toFixed(2)}</div>
               </div>
-              <button type="button" onclick="openOutfitPicker('${dStr}', true)" class="px-2 py-0.5 rounded-md border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 text-[11px] font-medium shrink-0 transition">
+              <button type="button" onclick="openOutfitPicker('${dStr}', true)" class="px-2.5 py-0.5 rounded-full border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-600 text-[11px] font-medium shrink-0 transition">
                 编辑
               </button>
             </div>
@@ -1956,7 +1966,7 @@
     }
 
     function openModal(id = null) {
-      if (scheduleMode) return;
+      if (viewMode === 'schedule') return;
       editingId = id;
       const mask = document.getElementById('modalMask');
       const delBtn = document.getElementById('btnDelete');
