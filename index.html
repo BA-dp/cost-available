@@ -161,13 +161,13 @@
         <div id="catFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
       </div>
 
-      <!-- 5. 双情报条：今日穿搭 & 吃灰预警 TOP 10 左右滑动卡片（日程模式下隐藏） -->
-      <section id="intelSection" class="grid grid-cols-2 gap-2.5 mb-3 items-stretch w-full">
-        <!-- 左侧：今日穿搭卡片 -->
+      <!-- 5. 双情报条：今日穿搭（小） & 吃灰预警 TOP 10（大）非对称比例布局（日程模式下隐藏） -->
+      <section id="intelSection" class="grid grid-cols-[2fr_3fr] gap-2.5 mb-3 items-stretch w-full">
+        <!-- 左侧：今日穿搭卡片（紧凑左栏） -->
         <div id="todayCard" onclick="toggleScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200 shadow-2xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
-          <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-1">
-            <span>今日穿搭</span>
-            <button type="button" onclick="event.stopPropagation(); openCalendarModal()" class="text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/80 px-1.5 py-0.5 rounded-md text-[10.5px] font-semibold transition">日历 ›</button>
+          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-zinc-500 mb-1">
+            <span class="truncate">今日穿搭</span>
+            <button type="button" onclick="event.stopPropagation(); openCalendarModal()" class="text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/80 px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0 transition">日历 ›</button>
           </div>
           <div class="min-w-0">
             <div class="flex items-baseline justify-between gap-1">
@@ -178,7 +178,7 @@
           </div>
         </div>
 
-        <!-- 右侧：暖灰单圆点自动/手动左右滑动排行榜 TOP 10（无数字标号） -->
+        <!-- 右侧：暖灰单圆点自动/手动左右滑动排行榜 TOP 10（宽敞右栏） -->
         <div id="calendarCard" style="touch-action: pan-y;" class="min-w-0 bg-stone-100/90 rounded-2xl border border-stone-200/80 shadow-2xs overflow-hidden flex flex-col relative select-none">
           <div class="bg-stone-200/60 border-b border-stone-200/80 text-stone-700 px-2.5 py-1 text-[11px] font-semibold flex items-center justify-between">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -989,17 +989,6 @@
       const todayTotalCost = todayItems.reduce((sum, i) => sum + getUnitCost(i), 0);
       document.getElementById('todayCount').textContent = `${todayItems.length} 件`;
       document.getElementById('todayCost').textContent = `日均 ¥${todayTotalCost.toFixed(2)}`;
-
-      // 今日穿搭卡片缩略图预览
-      const thumbsEl = document.getElementById('todayThumbs');
-      if (thumbsEl) {
-        thumbsEl.innerHTML = todayItems.slice(0, 3).map(it => {
-          const ic = it.icon || categoryEmoji[it.category] || '📦';
-          return it.photo
-            ? `<img src="${it.photo}" class="w-4 h-4 rounded-full object-cover ring-1 ring-white" />`
-            : `<span class="w-4 h-4 rounded-full bg-zinc-100 text-[10px] flex items-center justify-center ring-1 ring-white">${ic}</span>`;
-        }).join('');
-      }
 
       const calCard = document.getElementById('calendarCard');
       if (viewMode === 'idle') {
