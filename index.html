@@ -3,719 +3,1335 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>物品回本计算器 · Cost Per Wear</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cost Per Wear" />
+  <title>Cost Per Wear</title>
   <style>
-    body {
-      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #F3F4F6;
-      color: #1F2937;
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #18181b;
+      --sub: #71717a;
+      --muted: #a1a1aa;
+      --border: #e4e4e7;
+      --primary: #18181b;
+      --accent: #10b981;
+      --accent-soft: #ecfdf5;
+      --winter: #3b82f6;
+      --winter-soft: #eff6ff;
+      --summer: #f97316;
+      --summer-soft: #fff7ed;
+      --radius: 16px;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
     }
-    .no-scrollbar::-webkit-scrollbar {
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 92px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 16px 14px;
+    }
+
+    /* 顶部标题栏：Cost Per Wear */
+    .topbar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .topbar h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .topbar-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* 季节提示条 */
+    .season-banner {
       display: none;
+      background: #f4f4f5;
+      color: var(--sub);
+      font-size: 12px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
+
+    .season-banner.show {
+      display: flex;
+    }
+
+    .season-banner button {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* 智能搜索框 */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 36px 0 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: #e4e4e7;
+      color: #52525b;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 快捷筛选胶囊 */
+    .filter-pills {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
       scrollbar-width: none;
     }
-    @keyframes tactileBounce {
-      0% { transform: scale(1); }
-      35% { transform: scale(0.86); }
-      70% { transform: scale(1.12); }
-      100% { transform: scale(1); }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
     }
-    .animate-bounce-tap {
-      animation: tactileBounce 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+    .pill {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: var(--card);
+      color: var(--sub);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    @keyframes floatPlusOne {
-      0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
-    .float-plus-badge {
-      animation: floatPlusOne 0.65s ease-out forwards;
+
+    /* 双情报条 */
+    .intel-grid {
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: stretch;
     }
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+
+    .intel-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
-    .modal-slide-up {
-      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+
+    /* 左侧：今日穿搭 */
+    .today-card {
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.15s ease;
     }
-    @keyframes calendarFlip {
+
+    .today-card:active {
+      transform: scale(0.98);
+    }
+
+    .intel-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .today-main {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .today-sub {
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* 右侧：暖灰单圆点 · 自动+手动跟随翻页挂历式吃灰预警 */
+    .calendar-card {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      perspective: 700px;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    .calendar-header {
+      background: #f4f4f5;
+      border-bottom: 1px solid #ececee;
+      color: #3f3f46;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .single-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #71717a;
+      display: inline-block;
+    }
+
+    .cal-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .cal-arrow {
+      border: none;
+      background: transparent;
+      color: #71717a;
+      font-size: 13px;
+      line-height: 1;
+      padding: 1px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .cal-arrow:active {
+      background: #e4e4e7;
+      color: #18181b;
+    }
+
+    .calendar-page {
+      padding: 9px 10px 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #fff;
+      transform-origin: top center;
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+
+    @keyframes calendarFlipNext {
       0% {
         opacity: 0.25;
-        transform: rotateX(-38deg) translateY(-4px);
+        transform: rotateX(-32deg) translateY(-4px);
       }
       100% {
         opacity: 1;
         transform: rotateX(0deg) translateY(0);
       }
     }
-    .calendar-page {
-      transform-origin: top center;
+
+    @keyframes calendarFlipPrev {
+      0% {
+        opacity: 0.25;
+        transform: rotateX(28deg) translateY(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: rotateX(0deg) translateY(0);
+      }
     }
-    .calendar-page.flipping {
-      animation: calendarFlip 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+    .calendar-page.flip-next {
+      animation: calendarFlipNext 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .calendar-page.flip-prev {
+      animation: calendarFlipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cal-item-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .cal-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cal-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cal-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cal-days {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--sub);
+      margin-top: 1px;
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      justify-content: flex-end;
+      margin-top: 5px;
+    }
+
+    .cal-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #e4e4e7;
+      transition: all 0.2s;
+    }
+
+    .cal-dot.active {
+      width: 10px;
+      border-radius: 99px;
+      background: #52525b;
+    }
+
+    /* 物品列表卡片：严格垂直居中 + 整齐信息层级 */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .item-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      background: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .item-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 600;
+      flex-shrink: 0;
+      line-height: 1.4;
+    }
+
+    .badge-cat {
+      background: #f4f4f5;
+      color: #52525b;
+    }
+
+    .badge-winter {
+      background: var(--winter-soft);
+      color: var(--winter);
+    }
+
+    .badge-summer {
+      background: var(--summer-soft);
+      color: var(--summer);
+    }
+
+    .badge-done {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* 整齐的数据行：单次成本 + 胶囊规格标签 */
+    .item-stats-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .unit-cost {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .unit-cost small {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--sub);
+      margin-left: 1px;
+    }
+
+    .meta-chips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .meta-chip {
+      font-size: 10.5px;
+      color: var(--sub);
+      background: #f4f4f5;
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .progress-bar {
+      height: 3.5px;
+      background: #f4f4f5;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* 右侧精巧打卡区：与左侧图片水平中轴严格对齐 */
+    .action-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .btn-plus {
+      width: 42px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background 0.2s;
+    }
+
+    .btn-plus:active {
+      transform: scale(0.91);
+    }
+
+    .btn-plus.checked-today {
+      background: var(--accent);
+    }
+
+    .btn-minus {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 6px 0;
+    }
+
+    .btn-minus:active {
+      color: var(--text);
+    }
+
+    /* 底部操作栏 */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      z-index: 20;
+    }
+
+    .bottom-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .backup-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      color: var(--sub);
+      cursor: pointer;
+    }
+
+    .btn-add {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 弹窗样式 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-mask.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 18px 28px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* 类别选择胶囊组 + 自定义 */
+    .cat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cat-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .cat-chip-add {
+      border-style: dashed;
+      color: var(--sub);
+    }
+
+    .custom-cat-box {
+      display: none;
+      margin-top: 8px;
+      gap: 6px;
+    }
+
+    .custom-cat-box.show {
+      display: flex;
+    }
+
+    /* 季节三选一 */
+    .season-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f4f4f5;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--sub);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .photo-upload {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .photo-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      background: #f4f4f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      overflow: hidden;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .photo-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-delete {
+      padding: 0 14px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      flex: 1;
+      height: 42px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--sub);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 24, 27, 0.92);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center">
-
-  <div class="w-full max-w-[480px] min-h-screen bg-[#F9FAFB] sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[32px] sm:shadow-xl sm:border sm:border-gray-200/80 relative pb-28 overflow-x-clip">
-
-    <!-- 1. 极简顶部栏：标题 + 当前自动识别季节徽章 -->
-    <header class="px-4 pt-4 pb-2 flex items-center justify-between bg-[#F9FAFB]">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-7 h-7 rounded-xl bg-gray-900 text-white flex items-center justify-center text-sm font-bold shadow-xs shrink-0">
-          ¥
-        </div>
-        <h1 class="text-base font-bold tracking-tight text-gray-900 truncate">物品回本计算器</h1>
-        <span id="season-badge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-200/80 text-gray-700 shrink-0">
-          当前 · 冬季
-        </span>
-      </div>
-    </header>
-
-    <!-- 过季自动隐藏低调提示条 -->
-    <div id="season-notice" class="hidden mx-4 mb-2 px-3 py-1.5 rounded-xl bg-gray-100/90 border border-gray-200/70 flex items-center justify-between text-[11px] text-gray-600">
-      <span id="season-notice-text" class="truncate pr-2">已按当前月份自动隐藏 1 件过季物品（点击临时查看全部）</span>
-      <button type="button" id="toggle-all-seasons-btn" onclick="toggleShowAllSeasons()" class="font-semibold text-gray-900 underline underline-offset-2 hover:text-gray-700 shrink-0">
-        临时查看全部
-      </button>
+<body>
+  <div class="app">
+    <!-- 顶部标题：Cost Per Wear -->
+    <div class="topbar">
+      <h1>Cost Per Wear</h1>
+      <span class="topbar-sub" id="seasonStatusLabel"></span>
     </div>
 
-    <!-- 2. 吸顶搜索与筛选控制区 -->
-    <div class="sticky top-0 z-20 bg-[#F9FAFB]/95 backdrop-blur-md px-4 pt-1.5 pb-2.5 border-b border-gray-200/60 space-y-2.5">
-      <!-- 极简搜索框 -->
-      <div class="relative">
-        <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"></path>
-        </svg>
-        <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="搜索衣物、连体装、鞋包、数码..." class="w-full pl-9 pr-9 py-2 bg-white border border-gray-200/90 rounded-2xl text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 transition">
-        <button id="clear-search-btn" onclick="clearSearch()" aria-label="清空搜索" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 flex items-center justify-center text-[10px]">
-          ✕
-        </button>
-      </div>
-
-      <!-- 一行智能状态筛选胶囊 -->
-      <div id="status-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-
-      <!-- 动态分类筛选胶囊（自动同步预设与用户自定义类别） -->
-      <div id="category-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5"></div>
+    <!-- 自动季节隐藏提示 -->
+    <div id="seasonBanner" class="season-banner">
+      <span id="hiddenSeasonText">已自动隐藏 0 件非当季衣物</span>
+      <button id="toggleAllSeasonBtn" onclick="toggleShowAllSeasons()">查看全部</button>
     </div>
 
-    <!-- 3. 双情报条：今日穿搭 & 挂历式自动轮换吃灰预警 -->
-    <section class="px-4 pt-3 pb-1">
-      <div class="grid grid-cols-2 gap-2.5 items-stretch">
-        <!-- 左侧：今日穿搭 -->
-        <div id="banner-today" onclick="toggleTodayFilter()" class="bg-white rounded-2xl p-3 border border-gray-200/80 shadow-2xs cursor-pointer hover:border-emerald-300 active:scale-[0.98] transition select-none flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-semibold text-emerald-700 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              今日穿搭
-            </span>
-            <span class="text-[10px] text-gray-400">点击筛选</span>
-          </div>
-          <div>
-            <div class="text-base font-bold text-gray-900 leading-tight" id="today-count-text">0 件</div>
-            <div class="text-[11px] font-semibold text-emerald-600 mt-0.5 truncate" id="today-cost-text">日均花费 ¥0.00</div>
-          </div>
-        </div>
+    <!-- 智能多维度搜索框 -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="searchInput" class="search-input" type="text" placeholder="搜名称、分类（如连体/鞋）、季节..." oninput="handleSearch()" />
+      <button id="searchClear" class="search-clear" onclick="clearSearch()">✕</button>
+    </div>
 
-        <!-- 右侧：挂历式自动轮换吃灰预警（低调暖灰顶栏 + 单颗小圆点 + 纯文字） -->
-        <div id="banner-dust"
-             onmouseenter="pauseCalendar()"
-             onmouseleave="resumeCalendar()"
-             ontouchstart="pauseCalendar()"
-             ontouchend="resumeCalendar()"
-             onclick="toggleDustFilter()"
-             style="perspective: 600px;"
-             class="bg-white rounded-2xl border border-gray-200/80 shadow-2xs cursor-pointer hover:border-gray-300 active:scale-[0.98] transition select-none overflow-hidden flex flex-col">
-          <!-- 柔和暖灰挂历顶栏，左侧仅保留一颗精致小圆点 -->
-          <div class="bg-[#F3F2EE] border-b border-gray-200/70 text-gray-700 px-2.5 py-1.5 text-[11px] font-semibold flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-gray-500 shrink-0"></span>
+    <!-- 快捷筛选胶囊 -->
+    <div class="filter-pills" id="filterPills">
+      <button class="pill active" data-filter="all" onclick="setFilter('all')">全部</button>
+      <button class="pill" data-filter="today" onclick="setFilter('today')">今日已穿</button>
+      <button class="pill" data-filter="almost" onclick="setFilter('almost')">即将回本</button>
+      <button class="pill" data-filter="dusty" onclick="setFilter('dusty')">超过30天未穿</button>
+      <button class="pill" data-filter="done" onclick="setFilter('done')">已回本</button>
+    </div>
+
+    <!-- 双情报条：今日穿搭 + 自动与手动跟随翻页挂历 -->
+    <div class="intel-grid">
+      <div class="intel-card today-card" onclick="setFilter('today')">
+        <div class="intel-label">
+          <span>今日穿搭</span>
+          <span>筛选 ›</span>
+        </div>
+        <div>
+          <div class="today-main" id="todayCount">0 件</div>
+          <div class="today-sub" id="todayCost">日均 ¥0.00</div>
+        </div>
+      </div>
+
+      <!-- 暖灰单圆点自动+手动跟随翻页挂历 -->
+      <div class="intel-card calendar-card" id="calendarCard">
+        <div class="calendar-header">
+          <div class="cal-title-wrap">
+            <span class="single-dot"></span>
             <span>吃灰预警</span>
           </div>
-          <!-- 挂历自动翻页内容区 -->
-          <div id="calendar-page" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-between bg-white">
-            <div id="cal-content" class="flex items-center gap-2 min-w-0">
-              <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-base shrink-0">✨</div>
-              <div class="min-w-0 flex-1">
-                <div class="text-xs font-bold text-gray-900 truncate">暂无吃灰物品</div>
-                <div class="text-[11px] text-gray-500 truncate">全员活跃使用中</div>
-              </div>
-            </div>
-            <!-- 底部极简轮播圆点指示 -->
-            <div id="cal-dots" class="flex items-center justify-end gap-1 mt-1.5 h-1.5"></div>
+          <div class="cal-nav-btns" onclick="event.stopPropagation()">
+            <button class="cal-arrow" title="上一件" onclick="manualStepCalendar(-1)">‹</button>
+            <button class="cal-arrow" title="下一件" onclick="manualStepCalendar(1)">›</button>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- 4. 物品卡片列表 -->
-    <main id="items-list" class="px-4 pt-2.5 space-y-2.5"></main>
-
-    <!-- 空状态提示 -->
-    <div id="empty-state" class="hidden text-center py-16 px-6">
-      <div class="w-14 h-14 bg-white border border-gray-100 rounded-2xl shadow-2xs flex items-center justify-center mx-auto mb-3 text-2xl">
-        🔍
-      </div>
-      <p class="text-sm font-semibold text-gray-700">没有找到符合条件的物品</p>
-      <p class="text-xs text-gray-400 mt-1">试试切换上方筛选条件，或点击底部“+ 添加新物品”</p>
-    </div>
-
-    <!-- 5. 底部操作栏：导出 JSON / 导入恢复 / + 添加新物品 -->
-    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-gray-200/80 px-4 py-2.5 z-30">
-      <div class="max-w-[448px] mx-auto flex items-center gap-2">
-        <button onclick="exportData()" class="px-3 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200/80 text-gray-700 text-xs font-semibold active:scale-95 transition shrink-0">
-          导出 JSON
-        </button>
-        <label class="px-3 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200/80 text-gray-700 text-xs font-semibold active:scale-95 transition cursor-pointer shrink-0">
-          导入恢复
-          <input type="file" id="import-file" accept=".json" class="hidden" onchange="importData(event)">
-        </label>
-        <button onclick="openModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-semibold shadow-sm active:scale-[0.98] transition">
-          + 添加新物品
-        </button>
+        <div class="calendar-page" id="calendarPage" onclick="handleCalendarClick()">
+          <div class="cal-item-row" id="calContent">
+            <div class="cal-thumb">✨</div>
+            <div class="cal-info">
+              <div class="cal-name">暂无吃灰物品</div>
+              <div class="cal-days">利用率很棒</div>
+            </div>
+          </div>
+          <div class="cal-dots" id="calDots"></div>
+        </div>
       </div>
     </div>
 
-    <!-- 防手滑撤销 Toast 提示条 -->
-    <div id="undo-toast" class="fixed bottom-18 left-1/2 -translate-x-1/2 w-[90%] max-w-[420px] bg-gray-900/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between text-xs transition-all duration-300 opacity-0 pointer-events-none translate-y-4 z-40">
-      <span id="toast-msg" class="truncate pr-2">已记录 +1 次使用</span>
-      <button id="toast-undo-btn" onclick="undoLastCheckIn()" class="px-2.5 py-1 bg-white/15 hover:bg-white/25 text-amber-300 font-semibold rounded-lg shrink-0 transition">
-        撤销 (-1)
-      </button>
+    <!-- 物品列表 -->
+    <div class="item-list" id="itemList"></div>
+  </div>
+
+  <!-- 底部操作栏 -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <div class="backup-btns">
+        <button class="btn-ghost" onclick="exportData()">导出</button>
+        <button class="btn-ghost" onclick="document.getElementById('importFile').click()">导入</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+      <button class="btn-add" onclick="openModal()">+ 添加新物品</button>
     </div>
   </div>
 
-  <!-- 6. 添加 / 编辑物品弹窗 -->
-  <div id="item-modal" class="fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50" onclick="closeModalOnBg(event)">
-    <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-6 shadow-2xl modal-slide-up max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-4">
-        <h2 id="modal-title" class="text-base font-bold text-gray-900">添加新物品</h2>
-        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition">
-          ✕
-        </button>
+  <!-- 添加/编辑弹窗 -->
+  <div class="modal-mask" id="modalMask" onclick="closeModalOnBg(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">添加物品</h2>
+        <button class="btn-ghost" onclick="closeModal()">关闭</button>
       </div>
 
-      <form id="item-form" onsubmit="saveItem(event)" class="space-y-4">
-        <input type="hidden" id="item-id">
-
-        <!-- 拍照/上传图片区域 -->
-        <div class="flex items-center gap-3.5 bg-gray-50 p-3 rounded-2xl border border-gray-100">
-          <label for="image-input" class="relative w-18 h-18 rounded-2xl bg-white border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer overflow-hidden shrink-0 hover:border-gray-400 transition">
-            <img id="image-preview" class="w-full h-full object-cover hidden" alt="物品预览">
-            <div id="image-placeholder" class="flex flex-col items-center text-gray-400">
-              <span class="text-xl">📷</span>
-              <span class="text-[10px] mt-0.5 font-medium">拍照/选图</span>
-            </div>
-          </label>
-          <input type="file" id="image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-          <div class="text-xs text-gray-500 space-y-1">
-            <p class="font-semibold text-gray-800">物品照片（自动压缩）</p>
-            <p class="text-[11px] leading-relaxed text-gray-400">支持拍照或相册选图，自动居中裁剪为 200×200 缩略图保存。</p>
-            <button type="button" id="remove-img-btn" onclick="clearImage()" class="hidden text-red-500 font-medium underline text-[11px]">移除照片</button>
-          </div>
+      <div class="form-group">
+        <label>物品照片（自动裁剪压缩）</label>
+        <div class="photo-upload">
+          <div class="photo-preview" id="photoPreview">🧥</div>
+          <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(event)" style="font-size:12px;" />
         </div>
+      </div>
 
-        <!-- 物品名称 -->
-        <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">物品名称 *</label>
-          <input type="text" id="item-name" required placeholder="例如：法式复古碎花连衣裙、羊毛大衣" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-gray-900 transition">
+      <div class="form-group">
+        <label>物品名称 *</label>
+        <input id="itemName" class="form-control" type="text" placeholder="例如：黑色法式连衣裙" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>购入价格 (元) *</label>
+          <input id="itemPrice" class="form-control" type="number" step="0.01" placeholder="599" />
         </div>
-
-        <!-- 分类胶囊快捷选择 + 自定义类别管理 -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-semibold text-gray-700">所属分类（支持自定义防止交叉）</label>
-            <button type="button" onclick="toggleCustomCategoryInput()" class="text-[11px] font-semibold text-gray-900 bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded-lg transition">
-              + 自定义类别
-            </button>
-          </div>
-
-          <!-- 新增自定义分类行 -->
-          <div id="custom-cat-box" class="hidden mb-2 flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-xl border border-gray-200">
-            <input type="text" id="new-category-input" maxlength="10" placeholder="输入新类别名称（如：配饰套装、露营）" class="flex-1 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-gray-900">
-            <button type="button" onclick="addCustomCategory()" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-semibold shrink-0">
-              确定添加
-            </button>
-          </div>
-
-          <!-- 所有分类可点击胶囊容器 -->
-          <div id="modal-category-pills" class="flex flex-wrap gap-1.5"></div>
+        <div class="form-group">
+          <label>已使用次数</label>
+          <input id="itemCount" class="form-control" type="number" placeholder="0" />
         </div>
+      </div>
 
-        <!-- 适用季节三选一分段胶囊 -->
-        <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1.5">适用季节（非对应季节自动隐藏）</label>
-          <div class="grid grid-cols-3 gap-1.5 p-1 bg-gray-100 rounded-xl">
-            <label class="cursor-pointer">
-              <input type="radio" name="seasonTag" value="all" checked class="peer hidden">
-              <div class="text-center py-2 rounded-lg text-xs font-medium text-gray-600 peer-checked:bg-white peer-checked:text-gray-900 peer-checked:font-semibold peer-checked:shadow-2xs transition">
-                四季通用
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="seasonTag" value="winter" class="peer hidden">
-              <div class="text-center py-2 rounded-lg text-xs font-medium text-gray-600 peer-checked:bg-white peer-checked:text-blue-700 peer-checked:font-semibold peer-checked:shadow-2xs transition">
-                冬季专属
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="seasonTag" value="summer" class="peer hidden">
-              <div class="text-center py-2 rounded-lg text-xs font-medium text-gray-600 peer-checked:bg-white peer-checked:text-amber-700 peer-checked:font-semibold peer-checked:shadow-2xs transition">
-                夏季专属
-              </div>
-            </label>
-          </div>
-        </div>
+      <div class="form-group">
+        <label>目标单次成本 (元)</label>
+        <input id="itemTarget" class="form-control" type="number" step="0.1" placeholder="20" />
+      </div>
 
-        <!-- 购入价格 & 已使用次数 -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">购入价格 (元) *</label>
-            <input type="number" id="item-price" required min="0" step="0.01" oninput="autoSuggestTarget(this.value)" placeholder="0.00" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-gray-900 transition">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">已使用次数</label>
-            <input type="number" id="item-uses" min="0" step="1" value="0" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-gray-900 transition">
-          </div>
+      <!-- 分类选择 + 自定义类别 -->
+      <div class="form-group">
+        <label>物品分类（支持自定义，避免交叉）</label>
+        <div class="cat-grid" id="catGrid"></div>
+        <div class="custom-cat-box" id="customCatBox">
+          <input id="customCatInput" class="form-control" type="text" placeholder="输入新类别，如：配饰 / 连体" style="height:36px;" />
+          <button type="button" class="btn-save" style="flex:0 0 68px; height:36px; font-size:12.5px;" onclick="confirmAddCategory()">添加</button>
         </div>
+      </div>
 
-        <!-- 目标回本单价 & 最近使用天数 -->
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">目标单次成本 (元)</label>
-            <input type="number" id="item-target" min="0.1" step="0.1" placeholder="默认10元" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-gray-900 transition">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">距上次使用 (天前)</label>
-            <input type="number" id="item-days-ago" min="0" step="1" value="0" placeholder="0 = 今天" class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-gray-900 transition">
-          </div>
+      <!-- 季节属性三选一 -->
+      <div class="form-group">
+        <label>适用季节（自动按当前月份隐藏过季衣物）</label>
+        <div class="season-seg" id="seasonSeg">
+          <button type="button" class="seg-btn active" data-season="all" onclick="selectSeason('all')">四季通用</button>
+          <button type="button" class="seg-btn" data-season="winter" onclick="selectSeason('winter')">冬季专属</button>
+          <button type="button" class="seg-btn" data-season="summer" onclick="selectSeason('summer')">夏季专属</button>
         </div>
+      </div>
 
-        <!-- 底部操作按钮 -->
-        <div class="pt-2 flex items-center gap-2.5">
-          <button type="button" id="delete-item-btn" onclick="deleteCurrentItem()" class="hidden px-4 py-3 rounded-xl bg-red-50 text-red-600 font-semibold text-xs hover:bg-red-100 transition">
-            删除物品
-          </button>
-          <button type="submit" class="flex-1 py-3 rounded-xl bg-gray-900 text-white font-semibold text-sm shadow-md hover:bg-gray-800 active:scale-[0.99] transition">
-            保存物品
-          </button>
-        </div>
-      </form>
+      <div class="modal-actions">
+        <button id="btnDelete" class="btn-delete" style="display:none" onclick="deleteItem()">删除</button>
+        <button class="btn-save" onclick="saveItem()">保存物品</button>
+      </div>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    // ==================== 核心常量与状态 ====================
-    const STORAGE_KEY = 'cpw_smart_tracker_v5';
-    const CUSTOM_CATS_KEY = 'cpw_custom_categories_v1';
+    const STORAGE_KEY = 'cpw_items_v5';
+    const CAT_STORAGE_KEY = 'cpw_custom_cats_v5';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
-    // 预设 9 大高频分类（含“连体”以解决连衣裙/连体裤/套装交叉归类问题）
-    const DEFAULT_CATEGORIES = [
-      '上衣', '下装', '连体', '鞋靴', '箱包', '配饰', '数码', '户外/运动', '居家/其他'
-    ];
+    const DEFAULT_CATEGORIES = ['上衣', '下装', '连体', '鞋靴', '箱包', '配饰', '数码', '其他'];
 
-    // 分类图标与色彩映射（含旧版分类兼容兜底）
-    const CATEGORY_META = {
-      '上衣': { emoji: '🧥', bg: 'bg-amber-50', text: 'text-amber-600' },
-      '下装': { emoji: '👖', bg: 'bg-indigo-50', text: 'text-indigo-600' },
-      '连体': { emoji: '👗', bg: 'bg-rose-50', text: 'text-rose-600' },
-      '鞋靴': { emoji: '👟', bg: 'bg-blue-50', text: 'text-blue-600' },
-      '箱包': { emoji: '👜', bg: 'bg-orange-50', text: 'text-orange-600' },
-      '配饰': { emoji: '⌚', bg: 'bg-teal-50', text: 'text-teal-600' },
-      '数码': { emoji: '🎧', bg: 'bg-purple-50', text: 'text-purple-600' },
-      '户外/运动': { emoji: '⛺', bg: 'bg-lime-50', text: 'text-lime-700' },
-      '居家/其他': { emoji: '📦', bg: 'bg-emerald-50', text: 'text-emerald-600' },
-      // 兼容老版本数据分类
-      '衣物': { emoji: '🧥', bg: 'bg-amber-50', text: 'text-amber-600' },
-      '鞋包': { emoji: '👜', bg: 'bg-blue-50', text: 'text-blue-600' },
-      '其他': { emoji: '📦', bg: 'bg-emerald-50', text: 'text-emerald-600' }
-    };
-
-    const LEGACY_CATEGORY_MAP = {
-      '衣物': '上衣',
-      '鞋包': '箱包',
-      '其他': '居家/其他'
+    const categoryEmoji = {
+      '上衣': '🧥',
+      '下装': '👖',
+      '连体': '👗',
+      '鞋靴': '👟',
+      '箱包': '👜',
+      '配饰': '⌚',
+      '数码': '🎧',
+      '其他': '📦',
+      '衣物': '🧥',
+      '鞋包': '👟'
     };
 
     let items = [];
     let customCategories = [];
-    let activeStatusFilter = '全部';
-    let activeCategoryFilter = '全部';
-    let selectedModalCategory = '上衣';
+    let currentFilter = 'all';
     let searchQuery = '';
-    let showAllSeasonsOverride = false;
-    let currentCompressedImage = '';
-    let lastUndoAction = null;
-    let toastTimer = null;
-    let userEditedTarget = false;
+    let showAllSeasons = false;
+    let editingId = null;
+    let currentPhotoBase64 = '';
+    let selectedCategory = '上衣';
+    let selectedSeason = 'all';
 
-    // 挂历轮播状态
+    // 挂历轮播与触摸滑动状态
     let dustyList = [];
     let calIndex = 0;
     let calTimer = null;
-    let calPaused = false;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let isSwiping = false;
 
-    function getCategoryMeta(cat) {
-      return CATEGORY_META[cat] || { emoji: '🏷️', bg: 'bg-stone-100', text: 'text-stone-700' };
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function normalizeCategory(cat) {
-      if (!cat) return '居家/其他';
-      return LEGACY_CATEGORY_MAP[cat] || cat;
+    function getCurrentSeason() {
+      const m = new Date().getMonth() + 1;
+      if (m === 12 || m === 1 || m === 2) return 'winter';
+      if (m >= 6 && m <= 8) return 'summer';
+      return 'mid';
     }
 
-    function getAllCategories() {
-      const merged = [...DEFAULT_CATEGORIES];
-      customCategories.forEach(c => {
-        if (c && !merged.includes(c)) merged.push(c);
-      });
-      // 如果导入的物品里有不在列表中的分类，也自动纳入
-      items.forEach(item => {
-        const norm = normalizeCategory(item.category);
-        if (norm && !merged.includes(norm)) merged.push(norm);
-      });
-      return merged;
+    function daysSince(ts) {
+      if (!ts) return 999;
+      return Math.floor((Date.now() - ts) / DAY_MS);
     }
 
-    // 自动检测系统当前月份所属季节
-    // 11、12、1、2 月 -> winter；6、7、8 月 -> summer；3、4、5、9、10 月 -> spring_autumn
-    function getDetectedSeason() {
-      const month = new Date().getMonth() + 1;
-      if ([11, 12, 1, 2].includes(month)) {
-        return { key: 'winter', label: '当前 · 冬季' };
-      }
-      if ([6, 7, 8].includes(month)) {
-        return { key: 'summer', label: '当前 · 夏季' };
-      }
-      return { key: 'spring_autumn', label: '当前 · 春秋季' };
-    }
-
-    function isOffSeasonItem(item) {
-      const seasonTag = item.seasonTag || 'all';
-      if (seasonTag === 'all') return false;
-      const currentSeason = getDetectedSeason().key;
-      if (seasonTag === 'winter' && currentSeason !== 'winter') return true;
-      if (seasonTag === 'summer' && currentSeason !== 'summer') return true;
+    function isItemOffSeason(item) {
+      const cur = getCurrentSeason();
+      const s = item.season || (item.isWinter ? 'winter' : 'all');
+      if (s === 'winter' && cur !== 'winter') return true;
+      if (s === 'summer' && cur !== 'summer') return true;
       return false;
     }
 
-    function getTodayStr() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function getDaysSinceLastUsed(item) {
-      if (!item.lastUsedAt) return null;
-      const diff = Date.now() - Number(item.lastUsedAt);
-      return Math.max(0, Math.floor(diff / DAY_MS));
-    }
-
-    function isWornToday(item) {
-      const today = getTodayStr();
-      return item.dailyLogs && (Number(item.dailyLogs[today]) || 0) > 0;
-    }
-
-    function isItemPaidOff(item) {
-      const price = Number(item.price) || 0;
-      const uses = Number(item.uses) || 0;
-      const target = Number(item.targetCpw) || 10;
-      if (price === 0 && uses > 0) return true;
-      return uses > 0 && (price / uses) <= target;
-    }
-
-    function isAlmostPaidOff(item) {
-      const price = Number(item.price) || 0;
-      const uses = Number(item.uses) || 0;
-      const target = Number(item.targetCpw) || 10;
-      if (isItemPaidOff(item) || target <= 0) return false;
-      const neededUses = Math.ceil(price / target);
-      const remaining = neededUses - uses;
-      return remaining > 0 && remaining <= 3;
-    }
-
-    function isDustAlert(item) {
-      const uses = Number(item.uses) || 0;
-      if (uses === 0) return true;
-      const days = getDaysSinceLastUsed(item);
-      return days !== null && days > 30;
-    }
-
-    // 预置 4 条贴合生活的示范数据（涵盖“连体”、冬季专属、今日已穿、吃灰闲置）
-    function createPreloadedItems() {
-      const now = Date.now();
-      const today = getTodayStr();
-      return [
-        {
-          id: 'sample-1',
-          name: '法式复古针织连衣裙',
-          category: '连体',
-          seasonTag: 'all',
-          price: 369,
-          uses: 17,
-          targetCpw: 20,
-          image: '',
-          lastUsedAt: now,
-          dailyLogs: { [today]: 1 }
-        },
-        {
-          id: 'sample-2',
-          name: '驼色羊毛双面呢大衣',
-          category: '上衣',
-          seasonTag: 'winter',
-          price: 1299,
-          uses: 4,
-          targetCpw: 35,
-          image: '',
-          lastUsedAt: now - 42 * DAY_MS,
-          dailyLogs: {}
-        },
-        {
-          id: 'sample-3',
-          name: '通勤真皮托特包',
-          category: '箱包',
-          seasonTag: 'all',
-          price: 680,
-          uses: 72,
-          targetCpw: 10,
-          image: '',
-          lastUsedAt: now,
-          dailyLogs: { [today]: 1 }
-        },
-        {
-          id: 'sample-4',
-          name: '复古德训运动鞋',
-          category: '鞋靴',
-          seasonTag: 'all',
-          price: 599,
-          uses: 11,
-          targetCpw: 20,
-          image: '',
-          lastUsedAt: now - 35 * DAY_MS,
-          dailyLogs: {}
-        }
-      ];
-    }
-
-    // ==================== 初始化与存储 ====================
-    function initApp() {
-      try {
-        const savedCats = localStorage.getItem(CUSTOM_CATS_KEY);
-        if (savedCats) {
-          customCategories = JSON.parse(savedCats) || [];
-        }
-      } catch (e) {
-        customCategories = [];
+    function init() {
+      const savedCats = localStorage.getItem(CAT_STORAGE_KEY);
+      if (savedCats) {
+        try { customCategories = JSON.parse(savedCats); } catch { customCategories = []; }
       }
 
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === null) {
-        items = createPreloadedItems();
-        saveToStorage();
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpw_items_v4') || localStorage.getItem('cpw_items_v3');
+      if (raw) {
+        items = JSON.parse(raw).map(it => ({
+          ...it,
+          season: it.season || (it.isWinter ? 'winter' : 'all')
+        }));
       } else {
-        try {
-          items = (JSON.parse(saved) || []).map(item => ({
-            ...item,
-            category: normalizeCategory(item.category)
-          }));
-        } catch (e) {
-          items = [];
-        }
+        const now = Date.now();
+        items = [
+          {
+            id: '1',
+            name: '驼色双面羊绒大衣',
+            price: 1680,
+            count: 14,
+            targetCost: 50,
+            category: '上衣',
+            season: 'winter',
+            photo: '',
+            lastUsedTs: now - 42 * DAY_MS,
+            lastUsedDate: ''
+          },
+          {
+            id: '2',
+            name: '法式黑色针织连衣裙',
+            price: 459,
+            count: 18,
+            targetCost: 20,
+            category: '连体',
+            season: 'all',
+            photo: '',
+            lastUsedTs: now,
+            lastUsedDate: todayStr()
+          },
+          {
+            id: '3',
+            name: '复古白拼灰德训鞋',
+            price: 599,
+            count: 28,
+            targetCost: 20,
+            category: '鞋靴',
+            season: 'all',
+            photo: '',
+            lastUsedTs: now - 35 * DAY_MS,
+            lastUsedDate: ''
+          },
+          {
+            id: '4',
+            name: '真丝吊带连体裤',
+            price: 680,
+            count: 4,
+            targetCost: 30,
+            category: '连体',
+            season: 'summer',
+            photo: '',
+            lastUsedTs: now - 110 * DAY_MS,
+            lastUsedDate: ''
+          }
+        ];
+        saveToStorage();
       }
 
-      renderAll();
+      setupCalendarSwipe();
+      render();
       startCalendarLoop();
     }
 
     function saveToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      } catch (e) {
-        showToast('本地存储已满，请先导出 JSON 备份', false);
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
     }
 
-    function saveCustomCategories() {
-      try {
-        localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(customCategories));
-      } catch (e) {}
+    function getUnitCost(item) {
+      if (!item.count || item.count <= 0) return item.price;
+      return item.price / item.count;
     }
 
-    function getSeasonVisibleItems() {
-      if (showAllSeasonsOverride) return items;
-      return items.filter(item => !isOffSeasonItem(item));
+    function isItemDone(item) {
+      return item.count > 0 && getUnitCost(item) <= (item.targetCost || 10);
+    }
+
+    function isItemAlmost(item) {
+      if (isItemDone(item)) return false;
+      const target = item.targetCost || 10;
+      const neededTotal = Math.ceil(item.price / target);
+      const remain = neededTotal - (item.count || 0);
+      return remain > 0 && remain <= 3;
+    }
+
+    function isItemDusty(item) {
+      if (!item.count || item.count === 0) return true;
+      return daysSince(item.lastUsedTs) >= 30;
     }
 
     function toggleShowAllSeasons() {
-      showAllSeasonsOverride = !showAllSeasonsOverride;
+      showAllSeasons = !showAllSeasons;
       calIndex = 0;
-      renderAll();
+      render();
     }
 
-    // ==================== 整体渲染逻辑 ====================
-    function renderAll() {
-      renderSeasonHeader();
-      const visibleItems = getSeasonVisibleItems();
-      renderStatusPills(visibleItems);
-      renderCategoryFilterPills();
-      renderDualInfoBanner(visibleItems);
-      renderItemsList(visibleItems);
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.filter === filter);
+      });
+      render();
     }
 
-    function renderSeasonHeader() {
-      const seasonInfo = getDetectedSeason();
-      document.getElementById('season-badge').textContent = seasonInfo.label;
+    function handleSearch() {
+      const input = document.getElementById('searchInput');
+      searchQuery = input.value.trim().toLowerCase();
+      document.getElementById('searchClear').style.display = searchQuery ? 'flex' : 'none';
+      // 输入搜索词时，如果当前不在“全部”，自动切到“全部”以确保能搜到所有匹配结果
+      if (searchQuery && currentFilter !== 'all') {
+        currentFilter = 'all';
+        document.querySelectorAll('.pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.filter === 'all');
+        });
+      }
+      render();
+    }
 
-      const offSeasonCount = items.filter(isOffSeasonItem).length;
-      const noticeEl = document.getElementById('season-notice');
-      const noticeText = document.getElementById('season-notice-text');
-      const toggleBtn = document.getElementById('toggle-all-seasons-btn');
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      searchQuery = '';
+      document.getElementById('searchClear').style.display = 'none';
+      render();
+    }
 
-      if (offSeasonCount > 0) {
-        noticeEl.classList.remove('hidden');
-        if (showAllSeasonsOverride) {
-          noticeText.textContent = `当前正在临时展示全部季节（含 ${offSeasonCount} 件过季物品）`;
-          toggleBtn.textContent = '恢复自动隐藏';
+    function matchSearch(item, q) {
+      if (!q) return true;
+      const seasonText = item.season === 'winter' ? '冬季 冬装' : (item.season === 'summer' ? '夏季 夏装' : '四季');
+      const statusText = isItemDone(item) ? '已回本' : (isItemDusty(item) ? '吃灰 未穿' : '');
+      const haystack = `${item.name} ${item.category} ${seasonText} ${statusText} ${item.price}`.toLowerCase();
+      return q.split(/\s+/).every(token => haystack.includes(token));
+    }
+
+    function render() {
+      const today = todayStr();
+      const curSeason = getCurrentSeason();
+      const seasonLabelMap = { winter: '当前冬季', summer: '当前夏季', mid: '当前春秋' };
+      document.getElementById('seasonStatusLabel').textContent = seasonLabelMap[curSeason];
+
+      const offSeasonItems = items.filter(isItemOffSeason);
+      const banner = document.getElementById('seasonBanner');
+      if (offSeasonItems.length > 0) {
+        banner.classList.add('show');
+        if (showAllSeasons) {
+          document.getElementById('hiddenSeasonText').textContent = `正在显示全部季节（含 ${offSeasonItems.length} 件过季物品）`;
+          document.getElementById('toggleAllSeasonBtn').textContent = '收起过季';
         } else {
-          noticeText.textContent = `已按当前月份自动隐藏 ${offSeasonCount} 件过季物品（点击临时查看全部）`;
-          toggleBtn.textContent = '临时查看全部';
+          document.getElementById('hiddenSeasonText').textContent = `已自动隐藏 ${offSeasonItems.length} 件过季物品`;
+          document.getElementById('toggleAllSeasonBtn').textContent = '查看全部';
         }
       } else {
-        noticeEl.classList.add('hidden');
-      }
-    }
-
-    function renderStatusPills(visibleItems) {
-      const counts = {
-        '全部': visibleItems.length,
-        '今日已穿': visibleItems.filter(isWornToday).length,
-        '即将回本': visibleItems.filter(isAlmostPaidOff).length,
-        '超过30天未穿': visibleItems.filter(isDustAlert).length,
-        '已回本': visibleItems.filter(isItemPaidOff).length
-      };
-
-      const pillDefs = [
-        { key: '全部', label: '全部' },
-        { key: '今日已穿', label: '今日已穿' },
-        { key: '即将回本', label: '即将回本' },
-        { key: '超过30天未穿', label: '超过30天未穿' },
-        { key: '已回本', label: '已回本' }
-      ];
-
-      const container = document.getElementById('status-pills');
-      container.innerHTML = pillDefs.map(p => {
-        const isActive = activeStatusFilter === p.key;
-        const count = counts[p.key];
-        const activeStyle = isActive
-          ? 'bg-gray-900 text-white shadow-xs font-semibold'
-          : 'bg-white text-gray-600 border border-gray-200/80 hover:bg-gray-50 font-medium';
-        const badgeStyle = isActive
-          ? 'bg-white/20 text-white'
-          : (p.key === '超过30天未穿' && count > 0 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500');
-
-        return `
-        <button onclick="setStatusFilter('${p.key}')" class="px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 transition whitespace-nowrap shrink-0 ${activeStyle}">
-          <span>${p.label}</span>
-          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${badgeStyle}">${count}</span>
-        </button>
-        `;
-      }).join('');
-    }
-
-    // 渲染顶部二级分类筛选胶囊（自动同步预设 + 自定义类别）
-    function renderCategoryFilterPills() {
-      const allCats = getAllCategories();
-      if (activeCategoryFilter !== '全部' && !allCats.includes(activeCategoryFilter)) {
-        activeCategoryFilter = '全部';
+        banner.classList.remove('show');
       }
 
-      const container = document.getElementById('category-filter-pills');
-      const allActive = activeCategoryFilter === '全部';
-      let html = `
-        <button onclick="setCategoryFilter('全部')" class="px-2.5 py-1 rounded-lg text-[11px] transition whitespace-nowrap shrink-0 ${allActive ? 'bg-gray-200/90 text-gray-900 font-semibold' : 'text-gray-500 hover:bg-gray-100 font-medium'}">
-          全部分类
-        </button>
-      `;
+      // 1. 季节过滤（搜索时自动放开过季限制，方便找东西）
+      const visibleItems = items.filter(item => {
+        if (searchQuery) return true;
+        if (!showAllSeasons && isItemOffSeason(item)) return false;
+        return true;
+      });
 
-      html += allCats.map(cat => {
-        const meta = getCategoryMeta(cat);
-        const isActive = activeCategoryFilter === cat;
-        return `
-          <button onclick="setCategoryFilter('${escapeHtml(cat)}')" class="px-2.5 py-1 rounded-lg text-[11px] transition whitespace-nowrap shrink-0 ${isActive ? 'bg-gray-200/90 text-gray-900 font-semibold' : 'text-gray-500 hover:bg-gray-100 font-medium'}">
-            ${meta.emoji} ${escapeHtml(cat)}
-          </button>
-        `;
-      }).join('');
+      // 2. 今日穿搭统计
+      const todayItems = visibleItems.filter(i => i.lastUsedDate === today && i.count > 0);
+      const todayTotalCost = todayItems.reduce((sum, i) => sum + getUnitCost(i), 0);
+      document.getElementById('todayCount').textContent = `${todayItems.length} 件`;
+      document.getElementById('todayCost').textContent = `日均 ¥${todayTotalCost.toFixed(2)}`;
 
-      container.innerHTML = html;
-    }
-
-    function setCategoryFilter(cat) {
-      activeCategoryFilter = cat;
-      renderCategoryFilterPills();
-      renderItemsList(getSeasonVisibleItems());
-    }
-
-    // 更新轻量级双情报条（今日穿搭 & 挂历式吃灰预警）
-    function renderDualInfoBanner(visibleItems) {
-      const todayItems = visibleItems.filter(isWornToday);
-      const todayCount = todayItems.length;
-      const todayCostSum = todayItems.reduce((sum, item) => {
-        const uses = Number(item.uses) || 1;
-        const price = Number(item.price) || 0;
-        return sum + (price / uses);
-      }, 0);
-
-      document.getElementById('today-count-text').textContent = `${todayCount} 件`;
-      document.getElementById('today-cost-text').textContent = `日均花费 ¥${todayCostSum.toFixed(2)}`;
-
-      const todayBanner = document.getElementById('banner-today');
-      if (activeStatusFilter === '今日已穿') {
-        todayBanner.classList.add('ring-2', 'ring-emerald-500/40', 'border-emerald-400', 'bg-emerald-50/30');
-      } else {
-        todayBanner.classList.remove('ring-2', 'ring-emerald-500/40', 'border-emerald-400', 'bg-emerald-50/30');
-      }
-
-      const dustBanner = document.getElementById('banner-dust');
-      if (activeStatusFilter === '超过30天未穿') {
-        dustBanner.classList.add('ring-2', 'ring-gray-400/50', 'border-gray-400');
-      } else {
-        dustBanner.classList.remove('ring-2', 'ring-gray-400/50', 'border-gray-400');
-      }
-
+      // 3. 吃灰预警挂历数据
       dustyList = visibleItems
-        .filter(isDustAlert)
-        .sort((a, b) => {
-          const daysA = a.uses === 0 ? 9999 : (getDaysSinceLastUsed(a) || 0);
-          const daysB = b.uses === 0 ? 9999 : (getDaysSinceLastUsed(b) || 0);
-          if (daysB !== daysA) return daysB - daysA;
-          return (b.price || 0) - (a.price || 0);
-        });
+        .filter(isItemDusty)
+        .sort((a, b) => daysSince(b.lastUsedTs) - daysSince(a.lastUsedTs));
+      renderCalendarCard(null);
 
-      renderCalendarCard(false);
+      // 4. 列表筛选 + 搜索
+      const filtered = visibleItems.filter(item => {
+        if (!matchSearch(item, searchQuery)) return false;
+        if (currentFilter === 'today') return item.lastUsedDate === today && item.count > 0;
+        if (currentFilter === 'almost') return isItemAlmost(item);
+        if (currentFilter === 'dusty') return isItemDusty(item);
+        if (currentFilter === 'done') return isItemDone(item);
+        return true;
+      });
+
+      const listEl = document.getElementById('itemList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${searchQuery ? '没有找到匹配的物品' : '当前筛选下没有物品哦 ~'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const unitCost = getUnitCost(item);
+        const target = item.targetCost || 10;
+        const done = isItemDone(item);
+        const progress = done ? 100 : Math.min(98, Math.round((target / Math.max(unitCost, 0.01)) * 100));
+        const isToday = item.lastUsedDate === today && item.count > 0;
+        const thumbHtml = item.photo
+          ? `<img src="${item.photo}" alt="${item.name}" />`
+          : (categoryEmoji[item.category] || '📦');
+
+        let seasonBadge = '';
+        if (item.season === 'winter') seasonBadge = `<span class="badge badge-winter">冬</span>`;
+        if (item.season === 'summer') seasonBadge = `<span class="badge badge-summer">夏</span>`;
+
+        return `
+          <div class="item-card">
+            <div class="item-thumb" onclick="openModal('${item.id}')">${thumbHtml}</div>
+            <div class="item-body" onclick="openModal('${item.id}')">
+              <div class="item-title-row">
+                <div class="item-name">${item.name}</div>
+                <span class="badge badge-cat">${item.category}</span>
+                ${seasonBadge}
+                ${done ? `<span class="badge badge-done">回本</span>` : ''}
+              </div>
+              <div class="item-stats-row">
+                <div class="unit-cost">¥${unitCost.toFixed(2)}<small>/次</small></div>
+                <div class="meta-chips">
+                  <span class="meta-chip">¥${item.price}</span>
+                  <span class="meta-chip">${item.count}次</span>
+                  <span class="meta-chip">目标¥${target}</span>
+                </div>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${progress}%"></div>
+              </div>
+            </div>
+            <div class="action-col">
+              <button class="btn-plus ${isToday ? 'checked-today' : ''}" onclick="incrementItem('${item.id}')">+1</button>
+              ${item.count > 0 ? `<button class="btn-minus" onclick="decrementItem('${item.id}')">-1</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    // 渲染挂历式吃灰预警卡片（低调暖灰顶栏 + 单颗小圆点 + 纯文字描述）
-    function renderCalendarCard(animate = true) {
-      const contentEl = document.getElementById('cal-content');
-      const dotsEl = document.getElementById('cal-dots');
-      const pageEl = document.getElementById('calendar-page');
+    // 挂历卡片渲染（支持向前/向后翻页方向）
+    function renderCalendarCard(direction = null) {
+      const content = document.getElementById('calContent');
+      const dotsEl = document.getElementById('calDots');
+      const pageEl = document.getElementById('calendarPage');
 
       if (dustyList.length === 0) {
-        contentEl.innerHTML = `
-          <div class="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-base shrink-0">✨</div>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-gray-900 truncate">暂无吃灰物品</div>
-            <div class="text-[11px] text-gray-500 truncate">全员活跃使用中</div>
+        content.innerHTML = `
+          <div class="cal-thumb">✨</div>
+          <div class="cal-info">
+            <div class="cal-name">暂无吃灰物品</div>
+            <div class="cal-days">利用率很棒</div>
           </div>
         `;
         dotsEl.innerHTML = '';
@@ -723,668 +1339,346 @@
       }
 
       if (calIndex >= dustyList.length) calIndex = 0;
+      if (calIndex < 0) calIndex = dustyList.length - 1;
+
       const item = dustyList[calIndex];
-      const meta = getCategoryMeta(item.category);
-      const days = getDaysSinceLastUsed(item);
-      const dayText = Number(item.uses) === 0
-        ? '全新未拆封 · 0 次使用'
-        : `已闲置 ${days} 天未穿`;
+      const days = daysSince(item.lastUsedTs);
+      const dayText = item.count === 0 ? '全新 · 0 次使用' : `已 ${days} 天未穿`;
+      const thumbHtml = item.photo
+        ? `<img src="${item.photo}" alt="${item.name}" />`
+        : (categoryEmoji[item.category] || '🧥');
 
-      const thumbHtml = item.image
-        ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-8 h-8 rounded-lg object-cover shrink-0 border border-gray-100">`
-        : `<div class="w-8 h-8 rounded-lg ${meta.bg} ${meta.text} flex items-center justify-center text-base shrink-0">${meta.emoji}</div>`;
-
-      contentEl.innerHTML = `
-        ${thumbHtml}
-        <div class="min-w-0 flex-1">
-          <div class="text-xs font-bold text-gray-900 truncate">${escapeHtml(item.name)}</div>
-          <div class="text-[11px] font-medium text-amber-700 truncate">${dayText}</div>
+      content.innerHTML = `
+        <div class="cal-thumb">${thumbHtml}</div>
+        <div class="cal-info">
+          <div class="cal-name">${item.name}</div>
+          <div class="cal-days">${dayText}</div>
         </div>
       `;
 
-      // 底部极简轮播圆点指示（暖灰深色高亮，无红色）
-      if (dustyList.length > 1) {
-        const dotCount = Math.min(dustyList.length, 6);
-        dotsEl.innerHTML = Array.from({ length: dotCount }).map((_, idx) => {
-          const active = (calIndex % dotCount) === idx;
-          return `<span class="h-1 rounded-full transition-all duration-300 ${active ? 'w-2.5 bg-gray-600' : 'w-1 bg-gray-200'}"></span>`;
-        }).join('');
-      } else {
-        dotsEl.innerHTML = '';
-      }
+      const dotCount = Math.min(dustyList.length, 6);
+      dotsEl.innerHTML = Array.from({ length: dotCount }).map((_, idx) => {
+        const active = (calIndex % dotCount) === idx;
+        return `<span class="cal-dot ${active ? 'active' : ''}"></span>`;
+      }).join('');
 
-      if (animate) {
-        pageEl.classList.remove('flipping');
+      if (direction) {
+        pageEl.classList.remove('flip-next', 'flip-prev');
         void pageEl.offsetWidth;
-        pageEl.classList.add('flipping');
+        pageEl.classList.add(direction === 'prev' ? 'flip-prev' : 'flip-next');
       }
     }
 
     function startCalendarLoop() {
       if (calTimer) clearInterval(calTimer);
       calTimer = setInterval(() => {
-        if (calPaused || dustyList.length <= 1) return;
+        if (isSwiping || dustyList.length <= 1) return;
         calIndex = (calIndex + 1) % dustyList.length;
-        renderCalendarCard(true);
-      }, 3200);
+        renderCalendarCard('next');
+      }, 3500);
     }
 
-    function pauseCalendar() {
-      calPaused = true;
+    // 手动翻页并重置自动轮播定时器
+    function manualStepCalendar(step) {
+      if (dustyList.length <= 1) return;
+      calIndex = (calIndex + step + dustyList.length) % dustyList.length;
+      renderCalendarCard(step > 0 ? 'next' : 'prev');
+      startCalendarLoop();
     }
 
-    function resumeCalendar() {
-      calPaused = false;
-    }
+    // 手指划动跟随交互
+    function setupCalendarSwipe() {
+      const card = document.getElementById('calendarCard');
+      const pageEl = document.getElementById('calendarPage');
 
-    // 3. 渲染物品卡片列表
-    function renderItemsList(visibleItems) {
-      const listEl = document.getElementById('items-list');
-      const emptyEl = document.getElementById('empty-state');
+      card.addEventListener('touchstart', (e) => {
+        if (dustyList.length <= 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        isSwiping = true;
+      }, { passive: true });
 
-      const filtered = visibleItems.filter(item => {
-        const normCat = normalizeCategory(item.category);
-        if (searchQuery && !item.name.toLowerCase().includes(searchQuery.toLowerCase())) {
-          return false;
+      card.addEventListener('touchmove', (e) => {
+        if (!isSwiping || dustyList.length <= 1) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          const clampDx = Math.max(-24, Math.min(24, dx * 0.35));
+          pageEl.style.transform = `translateX(${clampDx}px) rotateY(${clampDx * 0.4}deg)`;
         }
-        if (activeCategoryFilter !== '全部' && normCat !== activeCategoryFilter) {
-          return false;
+      }, { passive: true });
+
+      card.addEventListener('touchend', (e) => {
+        if (!isSwiping) return;
+        pageEl.style.transform = '';
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        isSwiping = false;
+
+        if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) {
+          // 阻止触发随后的 click
+          card._justSwiped = true;
+          setTimeout(() => { card._justSwiped = false; }, 250);
+          manualStepCalendar(dx < 0 ? 1 : -1);
         }
-        if (activeStatusFilter === '今日已穿') return isWornToday(item);
-        if (activeStatusFilter === '即将回本') return isAlmostPaidOff(item);
-        if (activeStatusFilter === '超过30天未穿') return isDustAlert(item);
-        if (activeStatusFilter === '已回本') return isItemPaidOff(item);
-        return true;
       });
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-
-      emptyEl.classList.add('hidden');
-      listEl.innerHTML = filtered.map(item => {
-        const price = Number(item.price) || 0;
-        const uses = Number(item.uses) || 0;
-        const target = Number(item.targetCpw) || 10;
-        const normCat = normalizeCategory(item.category);
-        const meta = getCategoryMeta(normCat);
-        const seasonTag = item.seasonTag || 'all';
-
-        const unused = uses === 0;
-        const cpw = unused ? price : (price / uses);
-        const paidOff = isItemPaidOff(item);
-        const almostPaidOff = isAlmostPaidOff(item);
-        const wornToday = isWornToday(item);
-        const daysAgo = getDaysSinceLastUsed(item);
-        const dustWarn = !unused && daysAgo !== null && daysAgo > 30;
-
-        let progress = 0;
-        if (paidOff || price === 0) {
-          progress = 100;
-        } else if (!unused && cpw > 0) {
-          progress = Math.min(99, Math.max(6, Math.round((target / cpw) * 100)));
-        }
-
-        const leftThumb = item.image
-          ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-16 h-16 rounded-2xl object-cover shrink-0 border border-gray-100">`
-          : `<div class="w-16 h-16 rounded-2xl ${meta.bg} ${meta.text} flex items-center justify-center text-2xl shrink-0">${meta.emoji}</div>`;
-
-        let statusBadges = `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-gray-100 text-gray-600 shrink-0">${escapeHtml(normCat)}</span>`;
-        if (seasonTag === 'winter') {
-          statusBadges += `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-blue-600 shrink-0">冬季专属</span>`;
-        } else if (seasonTag === 'summer') {
-          statusBadges += `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-orange-50 text-orange-600 shrink-0">夏季专属</span>`;
-        }
-
-        if (paidOff) {
-          statusBadges += `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100/90 text-amber-800 border border-amber-200/70 shrink-0">已回本</span>`;
-        } else if (almostPaidOff) {
-          const rem = Math.ceil(price / target) - uses;
-          statusBadges += `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 shrink-0">差${rem}次回本</span>`;
-        }
-
-        if (wornToday) {
-          statusBadges += `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>今日已穿</span>`;
-        } else if (dustWarn) {
-          statusBadges += `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-700 shrink-0">${daysAgo}天未穿</span>`;
-        }
-
-        const cpwHtml = unused
-          ? `<div class="flex items-center gap-1.5">
-               <span class="text-base font-bold text-gray-800">¥${price.toFixed(0)}</span>
-               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-gray-100 text-gray-500">待解锁</span>
-             </div>`
-          : `<div class="flex items-baseline gap-1">
-               <span class="text-base font-bold ${paidOff ? 'text-amber-600' : 'text-gray-900'}">¥${cpw.toFixed(2)}</span>
-               <span class="text-[11px] text-gray-400">/次</span>
-             </div>`;
-
-        return `
-        <article onclick="openModal('${item.id}')" class="bg-white rounded-2xl p-3 border border-gray-200/75 shadow-2xs flex items-center gap-3 active:bg-gray-50 transition cursor-pointer relative">
-          ${leftThumb}
-
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
-              <h3 class="text-sm font-bold text-gray-900 truncate max-w-[155px]">${escapeHtml(item.name)}</h3>
-              ${statusBadges}
-            </div>
-
-            <p class="text-[11px] text-gray-400 mb-1">
-              购入 ¥${price} · 已用 <strong class="text-gray-600 font-semibold">${uses}</strong> 次
-            </p>
-
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              ${cpwHtml}
-              <span class="text-[10px] text-gray-400">目标 ¥${target}/次</span>
-            </div>
-
-            <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-500 ${paidOff ? 'bg-amber-400' : 'bg-gray-800'}" style="width: ${progress}%"></div>
-            </div>
-          </div>
-
-          <div class="flex flex-col items-center gap-1 shrink-0 pl-1" onclick="event.stopPropagation()">
-            <button id="checkin-btn-${item.id}" onclick="handleCheckIn('${item.id}')" class="w-12 h-11 rounded-2xl ${wornToday ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-gray-900 hover:bg-gray-800'} text-white font-bold text-sm shadow-sm flex items-center justify-center active:scale-90 transition">
-              +1
-            </button>
-            ${uses > 0 ? `<button onclick="handleDirectDecrement('${item.id}')" class="text-[10px] text-gray-400 hover:text-gray-700 px-1.5 py-0.5 rounded transition">-1 撤销</button>` : ''}
-          </div>
-        </article>
-        `;
-      }).join('');
     }
 
-    // ==================== 交互与筛选逻辑 ====================
-    function setStatusFilter(status) {
-      activeStatusFilter = status;
-      renderAll();
+    function handleCalendarClick() {
+      const card = document.getElementById('calendarCard');
+      if (card._justSwiped) return;
+      setFilter('dusty');
     }
 
-    function toggleTodayFilter() {
-      activeStatusFilter = (activeStatusFilter === '今日已穿') ? '全部' : '今日已穿';
-      renderAll();
-    }
-
-    function toggleDustFilter() {
-      if (dustyList.length === 0) {
-        showToast('当前没有超过 30 天未穿的吃灰物品', false);
-        return;
-      }
-      activeStatusFilter = (activeStatusFilter === '超过30天未穿') ? '全部' : '超过30天未穿';
-      renderAll();
-    }
-
-    function handleSearch(val) {
-      searchQuery = val.trim();
-      const clearBtn = document.getElementById('clear-search-btn');
-      if (searchQuery) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
-      renderItemsList(getSeasonVisibleItems());
-    }
-
-    function clearSearch() {
-      const input = document.getElementById('search-input');
-      input.value = '';
-      handleSearch('');
-      input.focus();
-    }
-
-    // ==================== +1 打卡与 -1 撤销 ====================
-    function handleCheckIn(id) {
+    function incrementItem(id) {
       const item = items.find(i => i.id === id);
       if (!item) return;
-
-      const today = getTodayStr();
-      const prevUses = Number(item.uses) || 0;
-      const prevLastUsedAt = item.lastUsedAt || null;
-      const prevTodayCount = (item.dailyLogs && item.dailyLogs[today]) || 0;
-
-      item.uses = prevUses + 1;
-      item.lastUsedAt = Date.now();
-      if (!item.dailyLogs) item.dailyLogs = {};
-      item.dailyLogs[today] = prevTodayCount + 1;
-
+      item.count = (item.count || 0) + 1;
+      item.lastUsedTs = Date.now();
+      item.lastUsedDate = todayStr();
       saveToStorage();
-      renderAll();
-
-      const btn = document.getElementById(`checkin-btn-${id}`);
-      if (btn) {
-        btn.classList.remove('animate-bounce-tap');
-        void btn.offsetWidth;
-        btn.classList.add('animate-bounce-tap');
-
-        const floater = document.createElement('span');
-        floater.textContent = '+1';
-        floater.className = 'float-plus-badge absolute -top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-emerald-600 pointer-events-none whitespace-nowrap';
-        btn.parentElement.appendChild(floater);
-        setTimeout(() => floater.remove(), 680);
-      }
-
-      lastUndoAction = {
-        id: item.id,
-        prevUses,
-        prevLastUsedAt,
-        today,
-        prevTodayCount
-      };
-
-      const newCpw = (item.price / item.uses).toFixed(2);
-      showToast(`已记录「${item.name}」+1，单次降至 ¥${newCpw}`, true);
+      render();
+      showToast(`已记录「${item.name}」+1`);
     }
 
-    function handleDirectDecrement(id) {
+    function decrementItem(id) {
       const item = items.find(i => i.id === id);
-      if (!item || (Number(item.uses) || 0) <= 0) return;
-
-      const today = getTodayStr();
-      item.uses = Math.max(0, (Number(item.uses) || 0) - 1);
-      if (item.dailyLogs && item.dailyLogs[today]) {
-        if (item.dailyLogs[today] > 1) {
-          item.dailyLogs[today] -= 1;
-        } else {
-          delete item.dailyLogs[today];
-        }
-      }
-      if (item.uses === 0) {
-        item.lastUsedAt = null;
-        item.dailyLogs = {};
-      }
-
+      if (!item || item.count <= 0) return;
+      item.count -= 1;
+      if (item.count === 0) item.lastUsedDate = '';
       saveToStorage();
-      renderAll();
-      showToast(`已将「${item.name}」使用次数 -1`, false);
+      render();
+      showToast(`已撤销 1 次`);
     }
 
-    function undoLastCheckIn() {
-      if (!lastUndoAction) return;
-      const item = items.find(i => i.id === lastUndoAction.id);
-      if (item) {
-        item.uses = lastUndoAction.prevUses;
-        item.lastUsedAt = lastUndoAction.prevLastUsedAt;
-        if (item.dailyLogs) {
-          if (lastUndoAction.prevTodayCount > 0) {
-            item.dailyLogs[lastUndoAction.today] = lastUndoAction.prevTodayCount;
-          } else {
-            delete item.dailyLogs[lastUndoAction.today];
-          }
-        }
-        saveToStorage();
-        renderAll();
-      }
-      lastUndoAction = null;
-      hideToast();
-    }
-
-    function showToast(msg, withUndo = false) {
-      const toast = document.getElementById('undo-toast');
-      const msgEl = document.getElementById('toast-msg');
-      const undoBtn = document.getElementById('toast-undo-btn');
-
-      msgEl.textContent = msg;
-      if (withUndo) {
-        undoBtn.classList.remove('hidden');
-      } else {
-        undoBtn.classList.add('hidden');
-      }
-
-      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 3500);
-    }
-
-    function hideToast() {
-      const toast = document.getElementById('undo-toast');
-      toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
-    }
-
-    // ==================== 弹窗分类胶囊与自定义类别管理 ====================
-    function renderModalCategoryPills() {
-      const allCats = getAllCategories();
-      if (!allCats.includes(selectedModalCategory)) {
-        selectedModalCategory = allCats[0] || '上衣';
-      }
-
-      const container = document.getElementById('modal-category-pills');
-      container.innerHTML = allCats.map(cat => {
-        const meta = getCategoryMeta(cat);
-        const isSelected = selectedModalCategory === cat;
+    // 渲染类别选择区
+    function renderCategoryChips() {
+      const allCats = [...DEFAULT_CATEGORIES, ...customCategories];
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = allCats.map(cat => {
         const isCustom = customCategories.includes(cat);
-
+        const active = selectedCategory === cat ? 'active' : '';
         return `
-          <div class="inline-flex items-center rounded-xl border transition ${isSelected ? 'bg-gray-900 text-white border-gray-900 font-semibold shadow-2xs' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50 font-medium'}">
-            <button type="button" onclick="selectModalCategory('${escapeHtml(cat)}')" class="px-2.5 py-1.5 text-xs flex items-center gap-1">
-              <span>${meta.emoji}</span>
-              <span>${escapeHtml(cat)}</span>
-            </button>
-            ${isCustom ? `
-              <button type="button" onclick="removeCustomCategory('${escapeHtml(cat)}')" title="删除此自定义类别" class="pr-2 pl-0.5 py-1.5 text-[10px] ${isSelected ? 'text-gray-300 hover:text-white' : 'text-gray-400 hover:text-red-500'}">
-                ✕
-              </button>
-            ` : ''}
-          </div>
+          <button type="button" class="cat-chip ${active}" onclick="selectCategory('${cat}')">
+            <span>${cat}</span>
+            ${isCustom ? `<span style="opacity:0.6;font-size:11px;" onclick="event.stopPropagation();removeCustomCat('${cat}')">✕</span>` : ''}
+          </button>
         `;
-      }).join('');
+      }).join('') + `
+        <button type="button" class="cat-chip cat-chip-add" onclick="toggleCustomCatBox()">+ 自定义</button>
+      `;
     }
 
-    function selectModalCategory(cat) {
-      selectedModalCategory = cat;
-      renderModalCategoryPills();
-    }
-
-    function toggleCustomCategoryInput() {
-      const box = document.getElementById('custom-cat-box');
-      const input = document.getElementById('new-category-input');
-      box.classList.toggle('hidden');
-      if (!box.classList.contains('hidden')) {
-        input.value = '';
-        input.focus();
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategoryChips();
+      if (!currentPhotoBase64) {
+        document.getElementById('photoPreview').innerHTML = categoryEmoji[cat] || '📦';
       }
     }
 
-    function addCustomCategory() {
-      const input = document.getElementById('new-category-input');
-      const name = input.value.trim();
-      if (!name) {
-        showToast('请输入自定义类别名称', false);
-        return;
+    function toggleCustomCatBox() {
+      const box = document.getElementById('customCatBox');
+      box.classList.toggle('show');
+      if (box.classList.contains('show')) {
+        document.getElementById('customCatInput').focus();
       }
+    }
 
-      const allCats = getAllCategories();
-      if (!allCats.includes(name)) {
-        customCategories.push(name);
-        saveCustomCategories();
+    function confirmAddCategory() {
+      const input = document.getElementById('customCatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!DEFAULT_CATEGORIES.includes(val) && !customCategories.includes(val)) {
+        customCategories.push(val);
+        localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(customCategories));
       }
-
-      selectedModalCategory = name;
-      document.getElementById('custom-cat-box').classList.add('hidden');
+      selectedCategory = val;
       input.value = '';
-      renderModalCategoryPills();
-      renderCategoryFilterPills();
-      showToast(`已添加类别「${name}」`, false);
+      document.getElementById('customCatBox').classList.remove('show');
+      renderCategoryChips();
+      showToast(`已添加类别「${val}」`);
     }
 
-    function removeCustomCategory(cat) {
+    function removeCustomCat(cat) {
       customCategories = customCategories.filter(c => c !== cat);
-      saveCustomCategories();
-      if (selectedModalCategory === cat) {
-        selectedModalCategory = DEFAULT_CATEGORIES[0];
-      }
-      renderModalCategoryPills();
-      renderCategoryFilterPills();
-      showToast(`已移除自定义类别「${cat}」`, false);
+      localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(customCategories));
+      if (selectedCategory === cat) selectedCategory = '其他';
+      renderCategoryChips();
     }
 
-    // ==================== 图片拍照压缩 (200x200 JPEG 0.7) ====================
-    function handleImageUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    function selectSeason(season) {
+      selectedSeason = season;
+      document.querySelectorAll('#seasonSeg .seg-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.season === season);
+      });
+    }
 
+    function openModal(id = null) {
+      editingId = id;
+      const mask = document.getElementById('modalMask');
+      const delBtn = document.getElementById('btnDelete');
+      document.getElementById('photoInput').value = '';
+      document.getElementById('customCatBox').classList.remove('show');
+
+      if (id) {
+        const item = items.find(i => i.id === id);
+        document.getElementById('modalTitle').textContent = '编辑物品';
+        document.getElementById('itemName').value = item.name;
+        document.getElementById('itemPrice').value = item.price;
+        document.getElementById('itemCount').value = item.count;
+        document.getElementById('itemTarget').value = item.targetCost || 10;
+        selectedCategory = item.category || '其他';
+        if (!DEFAULT_CATEGORIES.includes(selectedCategory) && !customCategories.includes(selectedCategory)) {
+          customCategories.push(selectedCategory);
+        }
+        selectSeason(item.season || 'all');
+        currentPhotoBase64 = item.photo || '';
+        document.getElementById('photoPreview').innerHTML = currentPhotoBase64
+          ? `<img src="${currentPhotoBase64}" />`
+          : (categoryEmoji[selectedCategory] || '📦');
+        delBtn.style.display = 'block';
+      } else {
+        document.getElementById('modalTitle').textContent = '添加新物品';
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemPrice').value = '';
+        document.getElementById('itemCount').value = '0';
+        document.getElementById('itemTarget').value = '15';
+        selectedCategory = '上衣';
+        selectSeason('all');
+        currentPhotoBase64 = '';
+        document.getElementById('photoPreview').innerHTML = '🧥';
+        delBtn.style.display = 'none';
+      }
+
+      renderCategoryChips();
+      mask.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalMask').classList.remove('open');
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === 'modalMask') closeModal();
+    }
+
+    function handlePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function(evt) {
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const SIZE = 200;
-          canvas.width = SIZE;
-          canvas.height = SIZE;
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
           const ctx = canvas.getContext('2d');
-
           const minSide = Math.min(img.width, img.height);
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
-
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, SIZE, SIZE);
-          currentCompressedImage = canvas.toDataURL('image/jpeg', 0.7);
-          updateImagePreview(currentCompressedImage);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          currentPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('photoPreview').innerHTML = `<img src="${currentPhotoBase64}" />`;
         };
-        img.src = e.target.result;
+        img.src = evt.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function updateImagePreview(base64) {
-      const preview = document.getElementById('image-preview');
-      const placeholder = document.getElementById('image-placeholder');
-      const removeBtn = document.getElementById('remove-img-btn');
+    function saveItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const price = parseFloat(document.getElementById('itemPrice').value);
+      const count = parseInt(document.getElementById('itemCount').value || '0', 10);
+      const targetCost = parseFloat(document.getElementById('itemTarget').value || '10');
 
-      if (base64) {
-        preview.src = base64;
-        preview.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        removeBtn.classList.remove('hidden');
-      } else {
-        preview.src = '';
-        preview.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        removeBtn.classList.add('hidden');
-      }
-    }
-
-    function clearImage() {
-      currentCompressedImage = '';
-      document.getElementById('image-input').value = '';
-      updateImagePreview('');
-    }
-
-    // ==================== 弹窗表单与增删改 ====================
-    function autoSuggestTarget(priceVal) {
-      if (userEditedTarget) return;
-      const price = parseFloat(priceVal);
-      if (!isNaN(price) && price > 0) {
-        const suggested = Math.max(1, Math.round(price * 0.1));
-        document.getElementById('item-target').placeholder = `默认 ${suggested} 元`;
-      }
-    }
-
-    function openModal(id = null) {
-      const modal = document.getElementById('item-modal');
-      const titleEl = document.getElementById('modal-title');
-      const deleteBtn = document.getElementById('delete-item-btn');
-      const form = document.getElementById('item-form');
-
-      form.reset();
-      clearImage();
-      userEditedTarget = false;
-      document.getElementById('custom-cat-box').classList.add('hidden');
-
-      const targetInput = document.getElementById('item-target');
-      targetInput.oninput = () => { userEditedTarget = true; };
-
-      if (id) {
-        const item = items.find(i => i.id === id);
-        if (!item) return;
-
-        titleEl.textContent = '编辑物品';
-        document.getElementById('item-id').value = item.id;
-        document.getElementById('item-name').value = item.name;
-        document.getElementById('item-price').value = item.price;
-        document.getElementById('item-uses').value = item.uses;
-        targetInput.value = item.targetCpw || '';
-
-        const daysAgo = getDaysSinceLastUsed(item);
-        document.getElementById('item-days-ago').value = daysAgo !== null ? daysAgo : 0;
-
-        selectedModalCategory = normalizeCategory(item.category);
-
-        const seasonTag = item.seasonTag || 'all';
-        const seasonRadio = document.querySelector(`input[name="seasonTag"][value="${seasonTag}"]`);
-        if (seasonRadio) seasonRadio.checked = true;
-
-        if (item.image) {
-          currentCompressedImage = item.image;
-          updateImagePreview(item.image);
-        }
-        deleteBtn.classList.remove('hidden');
-      } else {
-        titleEl.textContent = '添加新物品';
-        document.getElementById('item-id').value = '';
-        document.getElementById('item-uses').value = 0;
-        document.getElementById('item-days-ago').value = 0;
-        targetInput.value = '';
-        targetInput.placeholder = '默认 10 元';
-
-        selectedModalCategory = '上衣';
-        const defaultSeason = document.querySelector('input[name="seasonTag"][value="all"]');
-        if (defaultSeason) defaultSeason.checked = true;
-
-        deleteBtn.classList.add('hidden');
+      if (!name || isNaN(price) || price < 0) {
+        showToast('请填写正确的名称和价格');
+        return;
       }
 
-      renderModalCategoryPills();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('item-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function closeModalOnBg(e) {
-      if (e.target.id === 'item-modal') closeModal();
-    }
-
-    function saveItem(event) {
-      event.preventDefault();
-
-      const id = document.getElementById('item-id').value;
-      const name = document.getElementById('item-name').value.trim();
-      const price = parseFloat(document.getElementById('item-price').value) || 0;
-      const uses = Math.max(0, parseInt(document.getElementById('item-uses').value, 10) || 0);
-      const rawTarget = parseFloat(document.getElementById('item-target').value);
-      const targetCpw = (!isNaN(rawTarget) && rawTarget > 0)
-        ? rawTarget
-        : (price > 0 ? Math.max(1, Math.round(price * 0.1)) : 10);
-      const daysAgo = Math.max(0, parseInt(document.getElementById('item-days-ago').value, 10) || 0);
-      const seasonTag = document.querySelector('input[name="seasonTag"]:checked').value;
-      const category = selectedModalCategory || '上衣';
-
-      if (!name) return;
-
-      const computedLastUsedAt = uses > 0 ? (Date.now() - daysAgo * DAY_MS) : null;
-      const today = getTodayStr();
-
-      if (id) {
-        const idx = items.findIndex(i => i.id === id);
-        if (idx !== -1) {
-          const existing = items[idx];
-          const dailyLogs = { ...(existing.dailyLogs || {}) };
-          if (uses > 0 && daysAgo === 0 && !dailyLogs[today]) {
-            dailyLogs[today] = 1;
-          } else if (daysAgo > 0) {
-            delete dailyLogs[today];
-          }
-
-          items[idx] = {
-            ...existing,
-            name,
-            category,
-            seasonTag,
-            price,
-            uses,
-            targetCpw,
-            image: currentCompressedImage,
-            lastUsedAt: computedLastUsedAt,
-            dailyLogs
-          };
-        }
-        showToast('物品信息已更新', false);
-      } else {
-        const dailyLogs = {};
-        if (uses > 0 && daysAgo === 0) {
-          dailyLogs[today] = 1;
-        }
-        items.unshift({
-          id: 'item-' + Date.now(),
+      if (editingId) {
+        const item = items.find(i => i.id === editingId);
+        Object.assign(item, {
           name,
-          category,
-          seasonTag,
           price,
-          uses,
-          targetCpw,
-          image: currentCompressedImage,
-          lastUsedAt: computedLastUsedAt,
-          dailyLogs
+          count,
+          category: selectedCategory,
+          targetCost,
+          season: selectedSeason,
+          photo: currentPhotoBase64
         });
-        showToast(`已添加「${name}」`, false);
+      } else {
+        items.unshift({
+          id: String(Date.now()),
+          name,
+          price,
+          count,
+          category: selectedCategory,
+          targetCost,
+          season: selectedSeason,
+          photo: currentPhotoBase64,
+          lastUsedTs: count > 0 ? Date.now() : 0,
+          lastUsedDate: count > 0 ? todayStr() : ''
+        });
       }
 
       saveToStorage();
-      renderAll();
+      render();
       closeModal();
+      showToast('保存成功');
     }
 
-    function deleteCurrentItem() {
-      const id = document.getElementById('item-id').value;
-      if (!id) return;
-      items = items.filter(i => i.id !== id);
+    function deleteItem() {
+      if (!editingId) return;
+      items = items.filter(i => i.id !== editingId);
       saveToStorage();
-      renderAll();
+      render();
       closeModal();
-      showToast('已删除该物品', false);
+      showToast('已删除');
     }
 
-    // ==================== JSON 备份导出与导入 ====================
     function exportData() {
-      const payload = {
-        items,
-        customCategories
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `物品回本计算器备份_${getTodayStr()}.json`;
+      a.download = `CostPerWear_${todayStr()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('备份文件已导出', false);
+      showToast('备份已导出');
     }
 
-    function importData(event) {
-      const file = event.target.files[0];
+    function importData(e) {
+      const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function(evt) {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (Array.isArray(parsed)) {
-            items = parsed.map(i => ({ ...i, category: normalizeCategory(i.category) }));
-          } else if (parsed && Array.isArray(parsed.items)) {
-            items = parsed.items.map(i => ({ ...i, category: normalizeCategory(i.category) }));
-            if (Array.isArray(parsed.customCategories)) {
-              customCategories = parsed.customCategories;
-              saveCustomCategories();
-            }
-          } else {
-            showToast('备份文件格式错误', false);
-            return;
+          const data = JSON.parse(evt.target.result);
+          if (Array.isArray(data)) {
+            items = data;
+            saveToStorage();
+            render();
+            showToast('数据导入成功');
           }
-          saveToStorage();
-          renderAll();
-          showToast(`已恢复 ${items.length} 条物品记录`, false);
-        } catch (err) {
-          showToast('读取备份文件失败', false);
+        } catch {
+          showToast('文件格式不正确');
         }
-        event.target.value = '';
       };
       reader.readAsText(file);
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2000);
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    init();
   </script>
 </body>
 </html>
