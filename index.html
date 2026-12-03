@@ -17,7 +17,6 @@
       --border: #e4e4e7;
       --primary: #18181b;
       --accent: #10b981;
-      --accent-soft: #ecfdf5;
       --winter: #3b82f6;
       --winter-soft: #eff6ff;
       --summer: #f97316;
@@ -402,7 +401,7 @@
       background: #52525b;
     }
 
-    /* 物品列表卡片：严格垂直居中 + 整齐信息层级 */
+    /* 物品列表卡片：左侧图片与右侧+1严格水平居中，-1置于+1正下方 */
     .item-list {
       display: flex;
       flex-direction: column;
@@ -412,7 +411,7 @@
     .item-card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 12px;
+      padding: 13px 12px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -453,7 +452,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .item-name {
@@ -489,22 +488,16 @@
       color: var(--summer);
     }
 
-    .badge-done {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* 整齐的数据行：单次成本 + 胶囊规格标签 */
+    /* 无回本目标后的极简整齐数据行 */
     .item-stats-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
+      gap: 8px;
     }
 
     .unit-cost {
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 800;
       color: var(--text);
       letter-spacing: -0.3px;
@@ -522,39 +515,24 @@
     .meta-chips {
       display: flex;
       align-items: center;
-      gap: 4px;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    .meta-chip {
-      font-size: 10.5px;
-      color: var(--sub);
-      background: #f4f4f5;
-      padding: 1px 6px;
-      border-radius: 5px;
-      white-space: nowrap;
+      gap: 5px;
       flex-shrink: 0;
     }
 
-    .progress-bar {
-      height: 3.5px;
+    .meta-chip {
+      font-size: 11px;
+      color: var(--sub);
       background: #f4f4f5;
-      border-radius: 99px;
-      overflow: hidden;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      border-radius: 99px;
-      transition: width 0.3s ease;
-    }
-
-    /* 右侧精巧打卡区：与左侧图片水平中轴严格对齐 */
+    /* 右侧打卡区：+1 与左边图片严格水平居中对齐，-1 位于 +1 正下方 */
     .action-col {
+      width: 42px;
+      height: 56px;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
@@ -563,7 +541,7 @@
 
     .btn-plus {
       width: 42px;
-      height: 34px;
+      height: 32px;
       border-radius: 10px;
       border: none;
       background: var(--primary);
@@ -586,13 +564,18 @@
     }
 
     .btn-minus {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
       border: none;
       background: transparent;
       color: var(--muted);
       font-size: 10.5px;
       line-height: 1;
       cursor: pointer;
-      padding: 4px 6px 0;
+      padding: 2px 8px;
+      white-space: nowrap;
     }
 
     .btn-minus:active {
@@ -886,13 +869,12 @@
       <button id="searchClear" class="search-clear" onclick="clearSearch()">✕</button>
     </div>
 
-    <!-- 快捷筛选胶囊 -->
+    <!-- 快捷筛选胶囊（已移除回本目标相关胶囊） -->
     <div class="filter-pills" id="filterPills">
       <button class="pill active" data-filter="all" onclick="setFilter('all')">全部</button>
       <button class="pill" data-filter="today" onclick="setFilter('today')">今日已穿</button>
-      <button class="pill" data-filter="almost" onclick="setFilter('almost')">即将回本</button>
+      <button class="pill" data-filter="frequent" onclick="setFilter('frequent')">常用高频</button>
       <button class="pill" data-filter="dusty" onclick="setFilter('dusty')">超过30天未穿</button>
-      <button class="pill" data-filter="done" onclick="setFilter('done')">已回本</button>
     </div>
 
     <!-- 双情报条：今日穿搭 + 自动与手动跟随翻页挂历 -->
@@ -949,7 +931,7 @@
     </div>
   </div>
 
-  <!-- 添加/编辑弹窗 -->
+  <!-- 添加/编辑弹窗（已移除回本目标） -->
   <div class="modal-mask" id="modalMask" onclick="closeModalOnBg(event)">
     <div class="modal">
       <div class="modal-header">
@@ -979,11 +961,6 @@
           <label>已使用次数</label>
           <input id="itemCount" class="form-control" type="number" placeholder="0" />
         </div>
-      </div>
-
-      <div class="form-group">
-        <label>目标单次成本 (元)</label>
-        <input id="itemTarget" class="form-control" type="number" step="0.1" placeholder="20" />
       </div>
 
       <!-- 分类选择 + 自定义类别 -->
@@ -1016,7 +993,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'cpw_items_v5';
+    const STORAGE_KEY = 'cpw_items_v6';
     const CAT_STORAGE_KEY = 'cpw_custom_cats_v5';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -1084,7 +1061,7 @@
         try { customCategories = JSON.parse(savedCats); } catch { customCategories = []; }
       }
 
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpw_items_v4') || localStorage.getItem('cpw_items_v3');
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpw_items_v5') || localStorage.getItem('cpw_items_v4');
       if (raw) {
         items = JSON.parse(raw).map(it => ({
           ...it,
@@ -1098,7 +1075,6 @@
             name: '驼色双面羊绒大衣',
             price: 1680,
             count: 14,
-            targetCost: 50,
             category: '上衣',
             season: 'winter',
             photo: '',
@@ -1110,7 +1086,6 @@
             name: '法式黑色针织连衣裙',
             price: 459,
             count: 18,
-            targetCost: 20,
             category: '连体',
             season: 'all',
             photo: '',
@@ -1122,7 +1097,6 @@
             name: '复古白拼灰德训鞋',
             price: 599,
             count: 28,
-            targetCost: 20,
             category: '鞋靴',
             season: 'all',
             photo: '',
@@ -1134,7 +1108,6 @@
             name: '真丝吊带连体裤',
             price: 680,
             count: 4,
-            targetCost: 30,
             category: '连体',
             season: 'summer',
             photo: '',
@@ -1157,18 +1130,6 @@
     function getUnitCost(item) {
       if (!item.count || item.count <= 0) return item.price;
       return item.price / item.count;
-    }
-
-    function isItemDone(item) {
-      return item.count > 0 && getUnitCost(item) <= (item.targetCost || 10);
-    }
-
-    function isItemAlmost(item) {
-      if (isItemDone(item)) return false;
-      const target = item.targetCost || 10;
-      const neededTotal = Math.ceil(item.price / target);
-      const remain = neededTotal - (item.count || 0);
-      return remain > 0 && remain <= 3;
     }
 
     function isItemDusty(item) {
@@ -1194,7 +1155,6 @@
       const input = document.getElementById('searchInput');
       searchQuery = input.value.trim().toLowerCase();
       document.getElementById('searchClear').style.display = searchQuery ? 'flex' : 'none';
-      // 输入搜索词时，如果当前不在“全部”，自动切到“全部”以确保能搜到所有匹配结果
       if (searchQuery && currentFilter !== 'all') {
         currentFilter = 'all';
         document.querySelectorAll('.pill').forEach(p => {
@@ -1214,7 +1174,7 @@
     function matchSearch(item, q) {
       if (!q) return true;
       const seasonText = item.season === 'winter' ? '冬季 冬装' : (item.season === 'summer' ? '夏季 夏装' : '四季');
-      const statusText = isItemDone(item) ? '已回本' : (isItemDusty(item) ? '吃灰 未穿' : '');
+      const statusText = isItemDusty(item) ? '吃灰 未穿' : '';
       const haystack = `${item.name} ${item.category} ${seasonText} ${statusText} ${item.price}`.toLowerCase();
       return q.split(/\s+/).every(token => haystack.includes(token));
     }
@@ -1240,7 +1200,7 @@
         banner.classList.remove('show');
       }
 
-      // 1. 季节过滤（搜索时自动放开过季限制，方便找东西）
+      // 1. 季节过滤
       const visibleItems = items.filter(item => {
         if (searchQuery) return true;
         if (!showAllSeasons && isItemOffSeason(item)) return false;
@@ -1263,9 +1223,8 @@
       const filtered = visibleItems.filter(item => {
         if (!matchSearch(item, searchQuery)) return false;
         if (currentFilter === 'today') return item.lastUsedDate === today && item.count > 0;
-        if (currentFilter === 'almost') return isItemAlmost(item);
+        if (currentFilter === 'frequent') return (item.count || 0) >= 10;
         if (currentFilter === 'dusty') return isItemDusty(item);
-        if (currentFilter === 'done') return isItemDone(item);
         return true;
       });
 
@@ -1277,9 +1236,6 @@
 
       listEl.innerHTML = filtered.map(item => {
         const unitCost = getUnitCost(item);
-        const target = item.targetCost || 10;
-        const done = isItemDone(item);
-        const progress = done ? 100 : Math.min(98, Math.round((target / Math.max(unitCost, 0.01)) * 100));
         const isToday = item.lastUsedDate === today && item.count > 0;
         const thumbHtml = item.photo
           ? `<img src="${item.photo}" alt="${item.name}" />`
@@ -1297,18 +1253,13 @@
                 <div class="item-name">${item.name}</div>
                 <span class="badge badge-cat">${item.category}</span>
                 ${seasonBadge}
-                ${done ? `<span class="badge badge-done">回本</span>` : ''}
               </div>
               <div class="item-stats-row">
                 <div class="unit-cost">¥${unitCost.toFixed(2)}<small>/次</small></div>
                 <div class="meta-chips">
-                  <span class="meta-chip">¥${item.price}</span>
-                  <span class="meta-chip">${item.count}次</span>
-                  <span class="meta-chip">目标¥${target}</span>
+                  <span class="meta-chip">购入 ¥${item.price}</span>
+                  <span class="meta-chip">${item.count} 次</span>
                 </div>
-              </div>
-              <div class="progress-bar">
-                <div class="progress-fill" style="width:${progress}%"></div>
               </div>
             </div>
             <div class="action-col">
@@ -1320,7 +1271,7 @@
       }).join('');
     }
 
-    // 挂历卡片渲染（支持向前/向后翻页方向）
+    // 挂历卡片渲染
     function renderCalendarCard(direction = null) {
       const content = document.getElementById('calContent');
       const dotsEl = document.getElementById('calDots');
@@ -1378,7 +1329,6 @@
       }, 3500);
     }
 
-    // 手动翻页并重置自动轮播定时器
     function manualStepCalendar(step) {
       if (dustyList.length <= 1) return;
       calIndex = (calIndex + step + dustyList.length) % dustyList.length;
@@ -1386,7 +1336,6 @@
       startCalendarLoop();
     }
 
-    // 手指划动跟随交互
     function setupCalendarSwipe() {
       const card = document.getElementById('calendarCard');
       const pageEl = document.getElementById('calendarPage');
@@ -1416,7 +1365,6 @@
         isSwiping = false;
 
         if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) {
-          // 阻止触发随后的 click
           card._justSwiped = true;
           setTimeout(() => { card._justSwiped = false; }, 250);
           manualStepCalendar(dx < 0 ? 1 : -1);
@@ -1451,7 +1399,6 @@
       showToast(`已撤销 1 次`);
     }
 
-    // 渲染类别选择区
     function renderCategoryChips() {
       const allCats = [...DEFAULT_CATEGORIES, ...customCategories];
       const grid = document.getElementById('catGrid');
@@ -1527,7 +1474,6 @@
         document.getElementById('itemName').value = item.name;
         document.getElementById('itemPrice').value = item.price;
         document.getElementById('itemCount').value = item.count;
-        document.getElementById('itemTarget').value = item.targetCost || 10;
         selectedCategory = item.category || '其他';
         if (!DEFAULT_CATEGORIES.includes(selectedCategory) && !customCategories.includes(selectedCategory)) {
           customCategories.push(selectedCategory);
@@ -1543,7 +1489,6 @@
         document.getElementById('itemName').value = '';
         document.getElementById('itemPrice').value = '';
         document.getElementById('itemCount').value = '0';
-        document.getElementById('itemTarget').value = '15';
         selectedCategory = '上衣';
         selectSeason('all');
         currentPhotoBase64 = '';
@@ -1591,7 +1536,6 @@
       const name = document.getElementById('itemName').value.trim();
       const price = parseFloat(document.getElementById('itemPrice').value);
       const count = parseInt(document.getElementById('itemCount').value || '0', 10);
-      const targetCost = parseFloat(document.getElementById('itemTarget').value || '10');
 
       if (!name || isNaN(price) || price < 0) {
         showToast('请填写正确的名称和价格');
@@ -1605,7 +1549,6 @@
           price,
           count,
           category: selectedCategory,
-          targetCost,
           season: selectedSeason,
           photo: currentPhotoBase64
         });
@@ -1616,7 +1559,6 @@
           price,
           count,
           category: selectedCategory,
-          targetCost,
           season: selectedSeason,
           photo: currentPhotoBase64,
           lastUsedTs: count > 0 ? Date.now() : 0,
