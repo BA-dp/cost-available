@@ -18,7 +18,9 @@
       --primary: #18181b;
       --accent: #10b981;
       --winter: #3b82f6;
+      --winter-soft: #eff6ff;
       --summer: #f97316;
+      --summer-soft: #fff7ed;
       --radius: 16px;
       --shadow: 0 2px 10px rgba(0, 0, 0, 0.035);
     }
@@ -377,7 +379,7 @@
       background: #52525b;
     }
 
-    /* 物品列表卡片：完整显示长名称 + 备注展示 */
+    /* 物品列表卡片 */
     .item-list {
       display: flex;
       flex-direction: column;
@@ -422,16 +424,48 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
-    /* 取消行数限制，长名称自然完整换行显示 */
-    .item-name {
+    /* 物品名称自然换行显示 + 尾部跟随“连体”“冬”等小块标签 */
+    .item-name-wrap {
       font-size: 14.5px;
       font-weight: 600;
       color: var(--text);
-      line-height: 1.35;
+      line-height: 1.4;
       word-break: break-word;
+    }
+
+    .item-name-text {
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 600;
+      line-height: 1.35;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    .badge-cat {
+      background: #f4f4f5;
+      color: #52525b;
+    }
+
+    .badge-winter {
+      background: var(--winter-soft);
+      color: var(--winter);
+    }
+
+    .badge-summer {
+      background: var(--summer-soft);
+      color: var(--summer);
     }
 
     .unit-cost {
@@ -449,30 +483,30 @@
       margin-left: 2px;
     }
 
-    .item-subline {
-      font-size: 11.5px;
-      color: var(--sub);
+    /* 独立的灰色圆角小块：购入价 & 使用次数，不用 · 分隔 */
+    .meta-chips {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 5px;
+    }
+
+    .meta-chip {
+      font-size: 11px;
+      color: var(--sub);
+      background: #f4f4f5;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
       line-height: 1.3;
     }
 
     .item-note {
       font-size: 11px;
       color: var(--muted);
-      margin-top: 1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .season-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
     }
 
     /* 右侧打卡区：+1 与左边图片严格水平居中，-1 位于 +1 正下方 */
@@ -955,7 +989,6 @@
         <button class="btn-ghost" onclick="closeModal()">关闭</button>
       </div>
 
-      <!-- 照片上传 + 输入法任意符号 + 快捷图标 -->
       <div class="form-group">
         <label>物品图片（上传照片，或用输入法输入任意 Emoji / 符号）</label>
         <div class="media-picker">
@@ -1008,7 +1041,6 @@
         </div>
       </div>
 
-      <!-- 备注栏 -->
       <div class="form-group">
         <label>备注（可选）</label>
         <textarea id="itemNote" class="form-control" placeholder="记录购买渠道、尺码、洗护注意事项或搭配建议..."></textarea>
@@ -1024,7 +1056,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'cpw_items_v9';
+    const STORAGE_KEY = 'cpw_items_v10';
     const CAT_STORAGE_KEY = 'cpw_custom_cats_v5';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -1094,9 +1126,9 @@
       }
 
       const raw = localStorage.getItem(STORAGE_KEY)
+        || localStorage.getItem('cpw_items_v9')
         || localStorage.getItem('cpw_items_v8')
-        || localStorage.getItem('cpw_items_v7')
-        || localStorage.getItem('cpw_items_v6');
+        || localStorage.getItem('cpw_items_v7');
 
       if (raw) {
         items = JSON.parse(raw).map(it => ({
@@ -1271,9 +1303,9 @@
           ? `<img src="${item.photo}" alt="${item.name}" />`
           : displayIcon;
 
-        let seasonDotHtml = '';
-        if (item.season === 'winter') seasonDotHtml = `<span class="season-dot" style="background:var(--winter);" title="冬季"></span>`;
-        if (item.season === 'summer') seasonDotHtml = `<span class="season-dot" style="background:var(--summer);" title="夏季"></span>`;
+        let seasonBadge = '';
+        if (item.season === 'winter') seasonBadge = `<span class="badge badge-winter">冬</span>`;
+        if (item.season === 'summer') seasonBadge = `<span class="badge badge-summer">夏</span>`;
 
         const noteHtml = item.note
           ? `<div class="item-note">${escapeHtml(item.note)}</div>`
@@ -1283,15 +1315,13 @@
           <div class="item-card">
             <div class="item-thumb" onclick="openModal('${item.id}')">${thumbHtml}</div>
             <div class="item-body" onclick="openModal('${item.id}')">
-              <div class="item-name">${escapeHtml(item.name)}</div>
+              <div class="item-name-wrap">
+                <span class="item-name-text">${escapeHtml(item.name)}</span><span class="badge badge-cat">${escapeHtml(item.category)}</span>${seasonBadge}
+              </div>
               <div class="unit-cost">¥${unitCost.toFixed(2)}<small>/次</small></div>
-              <div class="item-subline">
-                <span>购入 ¥${item.price}</span>
-                <span>·</span>
-                <span>已用 ${item.count} 次</span>
-                <span>·</span>
-                <span>${escapeHtml(item.category)}</span>
-                ${seasonDotHtml}
+              <div class="meta-chips">
+                <span class="meta-chip">购入 ¥${item.price}</span>
+                <span class="meta-chip">${item.count} 次</span>
               </div>
               ${noteHtml}
             </div>
@@ -1440,7 +1470,6 @@
       showToast(`已撤销 1 次`);
     }
 
-    // 快捷符号 + 输入法任意符号联动
     function renderIconOptions() {
       const grid = document.getElementById('iconGrid');
       grid.innerHTML = ICON_OPTIONS.map(ic => {
