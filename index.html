@@ -123,7 +123,7 @@
   <div class="w-full max-w-[420px] mx-auto min-h-screen bg-[#f8f8f9] sm:my-4 sm:min-h-[calc(100vh-2rem)] sm:rounded-[30px] sm:shadow-xl sm:border sm:border-zinc-200/80 relative pb-24 overflow-x-hidden">
     <div class="px-3.5 pt-4 pb-3 w-full">
 
-      <!-- 1. 顶部栏：完整不截断标题 Cost Per Wear + 季节标识 + 右侧设置按钮 -->
+      <!-- 1. 顶部栏：完整不截断标题 Cost Per Wear + 当前季节 + 右侧设置齿轮按钮 -->
       <header class="flex items-center justify-between gap-2 mb-3">
         <div class="flex items-baseline gap-1.5 shrink-0">
           <h1 class="text-[20px] font-bold tracking-tight text-zinc-900 whitespace-nowrap">Cost Per Wear</h1>
@@ -138,7 +138,7 @@
         </button>
       </header>
 
-      <!-- 2. 多维度实时搜索框（全宽清爽布局） -->
+      <!-- 2. 多维度实时搜索框（支持主库物品及近期日程筛选） -->
       <div class="mb-2.5">
         <div class="relative w-full">
           <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -154,29 +154,32 @@
       <div id="filterSection" class="flex flex-col gap-1.5 mb-3">
         <!-- 第一行：季节完整名称筛选 -->
         <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-        <!-- 第二行：自定义与预设分类横向滑动筛选 -->
-        <div id="catFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <!-- 第二行：左侧固定“全部类别” + 右侧横向可滑动自定义与预设分类 -->
+        <div id="catFilterBar" class="flex items-center gap-1.5 w-full">
+          <div id="catPinnedWrap" class="shrink-0 flex items-center pr-1.5 border-r border-zinc-200/80"></div>
+          <div id="catScrollPills" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
       </div>
 
       <!-- 4. 双情报条：今日穿搭（小） & 吃灰预警 TOP 10（大）非对称比例布局（日程模式下隐藏） -->
       <section id="intelSection" class="grid grid-cols-[1.12fr_1.88fr] gap-2.5 mb-3 items-stretch w-full">
-        <!-- 左侧：今日穿搭卡片（紧凑左栏，直接展示今日衣物图标/缩略图） -->
+        <!-- 左侧：今日穿搭卡片（去掉“日历 ›”，标题完整不截断，中间展示今日穿衣图标，底部清晰展示件数与日均花费） -->
         <div id="todayCard" onclick="toggleScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200/90 shadow-xs p-2.5 flex flex-col justify-between cursor-pointer active:scale-[0.98] transition select-none">
-          <div class="flex items-center justify-between gap-1 text-[11px] font-semibold text-zinc-500 mb-1.5">
-            <span class="truncate">今日穿搭</span>
-            <button type="button" onclick="event.stopPropagation(); openCalendarModal()" class="text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200/80 px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0 transition">日历 ›</button>
+          <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-1">
+            <span class="whitespace-nowrap">今日穿搭</span>
           </div>
           <!-- 今日衣物图标行 -->
           <div id="todayIconsRow" class="flex items-center gap-1 min-h-[26px] my-0.5 overflow-hidden">
             <span class="text-[11px] text-zinc-400">暂未记录</span>
           </div>
-          <div class="flex items-baseline justify-between gap-1 mt-1">
-            <span id="todayCount" class="text-[12px] font-bold text-zinc-900 leading-tight shrink-0">0 件</span>
-            <span id="todayCost" class="text-[10.5px] font-semibold text-emerald-600 truncate">日均 ¥0.00</span>
+          <div class="flex items-baseline gap-1 mt-1 min-w-0">
+            <span id="todayCount" class="text-[11.5px] font-bold text-zinc-900 leading-tight whitespace-nowrap shrink-0">0 件</span>
+            <span class="text-[10px] text-zinc-300 shrink-0">·</span>
+            <span id="todayCost" class="text-[11px] font-semibold text-emerald-600 leading-tight whitespace-nowrap">日均 ¥0.0</span>
           </div>
         </div>
 
-        <!-- 右侧：纯白底吃灰预警 TOP 10 自动/手动左右滑动卡片（宽敞右栏） -->
+        <!-- 右侧：纯白底吃灰预警 TOP 10 自动/手动左右滑动卡片（宽敞右栏，无数字标号） -->
         <div id="calendarCard" style="touch-action: pan-y;" class="min-w-0 bg-white rounded-2xl border border-zinc-200/90 shadow-xs overflow-hidden flex flex-col relative select-none">
           <div class="bg-zinc-50/90 border-b border-zinc-100 text-zinc-600 px-2.5 py-1 text-[11px] font-semibold flex items-center justify-between">
             <div class="flex items-center gap-1.5 min-w-0">
@@ -191,7 +194,7 @@
 
           <div id="calendarPage" onclick="handleCalendarClick()" class="calendar-page px-2.5 py-2 flex-1 flex flex-col justify-center cursor-pointer overflow-hidden bg-white">
             <div id="calContent" class="flex items-center gap-2 min-w-0">
-              <div class="w-[34px] h-[34px] rounded-xl bg-zinc-100 flex items-center justify-center text-base shrink-0">✨</div>
+              <div class="w-[32px] h-[32px] rounded-lg bg-zinc-100 flex items-center justify-center text-base shrink-0">✨</div>
               <div class="min-w-0 flex-1">
                 <div class="text-[12px] font-bold text-zinc-900 truncate">暂无衣物</div>
                 <div class="text-[10.5px] text-zinc-500 truncate">点击下方添加</div>
@@ -432,10 +435,10 @@
           <div class="text-[12px] font-semibold text-zinc-500 mb-2.5">数据备份与恢复</div>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="exportData()" class="h-10 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 active:scale-95 text-[12.5px] font-semibold text-zinc-800 flex items-center justify-center gap-1.5 transition">
-              <span>导出备份</span>
+              <span>导出 JSON 备份</span>
             </button>
             <button type="button" onclick="document.getElementById('importFile').click()" class="h-10 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 active:scale-95 text-[12.5px] font-semibold text-zinc-800 flex items-center justify-center gap-1.5 transition">
-              <span>导入备份</span>
+              <span>导入 JSON 恢复</span>
             </button>
           </div>
           <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
@@ -453,10 +456,10 @@
   <div id="toast" class="fixed bottom-[76px] left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white px-4 py-2 rounded-full text-xs z-[60] opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
   <script>
-    const STORAGE_KEY = 'cpw_items_v17';
-    const CAT_STORAGE_KEY = 'cpw_custom_cats_v17';
-    const SHOW_NOTES_KEY = 'cpw_show_notes_v17';
-    const HIDE_OFFSEASON_KEY = 'cpw_hide_offseason_v17';
+    const STORAGE_KEY = 'cpw_items_v18';
+    const CAT_STORAGE_KEY = 'cpw_custom_cats_v18';
+    const SHOW_NOTES_KEY = 'cpw_show_notes_v18';
+    const HIDE_OFFSEASON_KEY = 'cpw_hide_offseason_v18';
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const DEFAULT_CATEGORIES = ['上衣', '下装', '连体', '鞋靴', '箱包', '配饰', '数码', '其他'];
@@ -821,12 +824,12 @@
         hideOffSeason = savedOffSeasonFlag === '1';
       }
 
-      const savedCats = localStorage.getItem(CAT_STORAGE_KEY) || localStorage.getItem('cpw_custom_cats_v16');
+      const savedCats = localStorage.getItem(CAT_STORAGE_KEY) || localStorage.getItem('cpw_custom_cats_v17') || localStorage.getItem('cpw_custom_cats_v16');
       if (savedCats) {
         try { customCategories = JSON.parse(savedCats); } catch { customCategories = []; }
       }
 
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpw_items_v16') || localStorage.getItem('cpw_items_v15');
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cpw_items_v17') || localStorage.getItem('cpw_items_v16');
       if (raw) {
         try {
           items = (JSON.parse(raw) || []).map(it => {
@@ -964,12 +967,14 @@
 
     function renderFilterBars() {
       const seasonContainer = document.getElementById('seasonFilterPills');
-      const catContainer = document.getElementById('catFilterPills');
-      if (!seasonContainer || !catContainer) return;
+      const catPinnedWrap = document.getElementById('catPinnedWrap');
+      const catScrollPills = document.getElementById('catScrollPills');
+      if (!seasonContainer || !catPinnedWrap || !catScrollPills) return;
 
       const pillActive = 'shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-zinc-900 text-white border border-zinc-900 transition';
       const pillNormal = 'shrink-0 px-2.5 py-1 rounded-full text-[12px] leading-tight font-medium bg-white text-zinc-600 border border-zinc-200 transition';
 
+      // 第一行：季节完整名称筛选胶囊
       const seasonDefs = [
         { key: 'all', label: '全部季节' },
         { key: 'universal', label: '四季通用' },
@@ -982,6 +987,10 @@
         return `<button type="button" class="${active ? pillActive : pillNormal}" onclick="setSeasonFilter('${s.key}')">${s.label}</button>`;
       }).join('');
 
+      // 第二行左侧：固定“全部类别”（不可横向滑动）
+      catPinnedWrap.innerHTML = `<button type="button" onclick="setCatFilter('all')" class="${currentCatFilter === 'all' ? pillActive : pillNormal}">全部类别</button>`;
+
+      // 第二行右侧：可横向滑动的预设及自定义分类胶囊
       const allCats = [...DEFAULT_CATEGORIES, ...customCategories];
       items.forEach(it => {
         if (it.category && !allCats.includes(it.category)) {
@@ -989,14 +998,10 @@
         }
       });
 
-      const catParts = [
-        `<button type="button" onclick="setCatFilter('all')" class="${currentCatFilter === 'all' ? pillActive : pillNormal}">全部类别</button>`,
-        ...allCats.map(cat => {
-          const active = currentCatFilter === cat;
-          return `<button type="button" class="${active ? pillActive : pillNormal}" onclick="setCatFilter('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
-        })
-      ];
-      catContainer.innerHTML = catParts.join('');
+      catScrollPills.innerHTML = allCats.map(cat => {
+        const active = currentCatFilter === cat;
+        return `<button type="button" class="${active ? pillActive : pillNormal}" onclick="setCatFilter('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
+      }).join('');
     }
 
     function handleSearch() {
@@ -1077,7 +1082,7 @@
       const searchInput = document.getElementById('searchInput');
       if (!searchInput) return;
       if (viewMode === 'schedule') {
-        searchInput.placeholder = '搜日程：物品名称、分类或日期（如 12-03）...';
+        searchInput.placeholder = '搜日程：物品名称、备注或日期（如 12-03）...';
       } else {
         searchInput.placeholder = '搜名称、分类、备注、季节...';
       }
@@ -1101,9 +1106,9 @@
       const todayItems = items.filter(i => Array.isArray(i.historyDates) && i.historyDates.includes(today));
       const todayTotalCost = todayItems.reduce((sum, i) => sum + getUnitCost(i), 0);
       document.getElementById('todayCount').textContent = `${todayItems.length} 件`;
-      document.getElementById('todayCost').textContent = `日均 ¥${todayTotalCost.toFixed(2)}`;
+      document.getElementById('todayCost').textContent = `日均 ¥${todayTotalCost.toFixed(1)}`;
 
-      // 更新“今日穿搭”小窗口内的今日衣物图标列表
+      // 更新“今日穿搭”小窗口内的今日衣物图标列表（最多展示3个图标，超出显示+N）
       const todayIconsRow = document.getElementById('todayIconsRow');
       if (todayIconsRow) {
         if (todayItems.length === 0) {
@@ -1145,7 +1150,7 @@
       const listEl = document.getElementById('itemList');
 
       if (viewMode === 'schedule') {
-        // 点击“今日穿搭”进入日程模式后：隐藏筛选胶囊与两个小窗口（今日穿搭、吃灰预警）
+        // 进入“近期穿搭”日程流后：隐藏筛选胶囊与两个情报小窗口
         filterSection.classList.add('hidden');
         intelSection.classList.add('hidden');
         modeHeaderBar.classList.remove('hidden');
@@ -1195,7 +1200,7 @@
         return true;
       });
 
-      // 点击吃灰预警卡片后：按闲置天数由久到近完整列出所有匹配物品（不限制30天，也不截断前10）
+      // 点击吃灰预警卡片后：按闲置天数由久到近完整列出所有符合当前筛选条件的物品
       if (viewMode === 'idle') {
         filtered = filtered.sort((a, b) => getIdleSortScore(b) - getIdleSortScore(a));
       }
@@ -1233,7 +1238,7 @@
           ? `<div class="text-[11px] text-zinc-500 bg-zinc-50 border border-zinc-100 rounded-lg px-2 py-1 mt-0.5 leading-snug break-words">${escapeHtml(item.note)}</div>`
           : '';
 
-        // 闲置天数排序模式下移除右侧 +1/-1 打卡按钮，仅允许点击卡片编辑物品信息
+        // 闲置天数排序模式下移除右侧 +1/-1 打卡按钮，只允许点击卡片编辑物品信息
         const actionColumnHtml = viewMode === 'idle'
           ? `<div onclick="openModal('${item.id}')" class="text-zinc-300 text-base font-medium pl-1 shrink-0 cursor-pointer">›</div>`
           : `
@@ -1307,7 +1312,7 @@
         const displayEntries = !searchQuery || dateMatchesQuery
           ? allEntries
           : allEntries.filter(e => {
-              const hay = `${e.item.name} ${e.item.category}`.toLowerCase();
+              const hay = `${e.item.name} ${e.item.category} ${e.item.note || ''}`.toLowerCase();
               return searchQuery.split(/\s+/).every(tok => hay.includes(tok));
             });
 
@@ -2248,7 +2253,7 @@
     }
 
     function exportData() {
-      const payload = { items, customCategories, showNotes };
+      const payload = { items, customCategories, showNotes, hideOffSeason };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2278,11 +2283,16 @@
               showNotes = parsed.showNotes;
               localStorage.setItem(SHOW_NOTES_KEY, showNotes ? '1' : '0');
             }
+            if (typeof parsed.hideOffSeason === 'boolean') {
+              hideOffSeason = parsed.hideOffSeason;
+              localStorage.setItem(HIDE_OFFSEASON_KEY, hideOffSeason ? '1' : '0');
+            }
           } else {
             showToast('文件格式不正确');
             return;
           }
           items.forEach(syncItemFromHistory);
+          updateSettingsSwitchesUI();
           saveToStorage();
           render();
           showToast('数据导入成功');
