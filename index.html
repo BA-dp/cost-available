@@ -65,7 +65,7 @@
     <div class="max-w-[420px] mx-auto px-3.5 pt-3.5">
 
       <!-- 1. 顶部极简标题栏 -->
-      <header class="flex items-center justify-between gap-2 mb-3">
+      <header class="flex items-center justify-between gap-2 mb-3.5">
         <div class="flex items-baseline gap-1.5 min-w-0">
           <h1 class="text-[20px] font-extrabold tracking-tight text-zinc-900 whitespace-nowrap">Cost Per Wear</h1>
           <span id="seasonStatusLabel" class="text-[12px] font-medium text-zinc-400 whitespace-nowrap">· 冬季</span>
@@ -80,7 +80,7 @@
       </header>
 
       <!-- 2. 一小一大非对称双情报卡片（日程模式下自动隐藏） -->
-      <section id="intelSection" class="grid grid-cols-[1.12fr_1.88fr] gap-2 mb-3 items-stretch w-full">
+      <section id="intelSection" class="grid grid-cols-[1.12fr_1.88fr] gap-2 items-stretch w-full">
         <!-- 左侧小窗口：今日穿搭 -->
         <div id="todayCard" onclick="enterScheduleMode()" class="min-w-0 bg-white rounded-2xl border border-zinc-200/90 shadow-2xs p-2.5 flex flex-col justify-between cursor-pointer transition select-none">
           <div class="flex items-center justify-between gap-1">
@@ -98,7 +98,7 @@
           <!-- 今日衣物图标/缩略图一行 -->
           <div id="todayIconsRow" class="flex items-center gap-1 my-1.5 min-h-[26px] overflow-hidden"></div>
 
-          <!-- 底部精简件数（无日均金额） -->
+          <!-- 底部精简件数 -->
           <div id="todayCount" class="text-[11.5px] font-medium text-zinc-500 truncate">0 件 · 未记录</div>
         </div>
 
@@ -122,15 +122,22 @@
         </div>
       </section>
 
-      <!-- 3. 搜索框（在主列表与近期穿搭日程流均可用） -->
-      <div class="relative mb-2.5">
-        <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input id="searchInput" type="text" placeholder="搜索衣物名称、分类或备注..." oninput="handleSearch()" class="w-full h-9 pl-9 pr-8 rounded-full border border-zinc-200 bg-white text-[13px] text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900 transition" />
-      <!-- 4. 双行组合筛选栏（日程模式下隐藏；“全部季节”与“全部类别”均固定在左侧且无右竖线） -->
-      <div id="filterSection" class="flex flex-col gap-1.5 mb-3">
+      <!-- 3. 搜索框（严格垂直居中放大镜与清除按钮，完整闭合独立容器） -->
+      <div class="relative h-10 mt-3.5">
+        <div class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center">
+          <svg class="w-4 h-4 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <input id="searchInput" type="text" placeholder="搜索衣物名称、分类或备注..." oninput="handleSearch()" class="w-full h-10 pl-9 pr-9 rounded-full border border-zinc-200 bg-white text-[13px] text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900 transition" />
+        <div id="searchClearWrap" class="hidden absolute inset-y-0 right-2.5 items-center">
+          <button id="searchClear" type="button" onclick="clearSearch()" aria-label="清空搜索" class="w-5 h-5 rounded-full bg-zinc-200 hover:bg-zinc-300 text-zinc-600 text-[11px] flex items-center justify-center leading-none transition">✕</button>
+        </div>
+      </div>
+
+      <!-- 4. 双行组合筛选栏（与搜索栏保持充足呼吸间距 mt-4；“全部季节”与“全部类别”均固定在左侧且无右竖线） -->
+      <div id="filterSection" class="flex flex-col gap-2.5 mt-4 mb-4">
         <div class="flex items-center gap-1.5 w-full">
           <div id="fixedAllSeasonWrap" class="shrink-0"></div>
           <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0"></div>
@@ -142,7 +149,7 @@
       </div>
 
       <!-- 5. 模式顶部横幅（近期穿搭顶部栏 OR 按闲置天数排序栏） -->
-      <div id="modeHeaderBar" class="hidden mb-2.5"></div>
+      <div id="modeHeaderBar" class="hidden mt-3.5 mb-3"></div>
 
       <!-- 6. 主展示区域：物品列表 OR 近期穿搭日程流 -->
       <main id="itemList" class="flex flex-col gap-2.5"></main>
@@ -215,7 +222,7 @@
     </div>
   </div>
 
-  <!-- 8. 添加/编辑物品弹窗（右上角圆形 × 关闭按钮 + 双模图标/透明底图切换） -->
+  <!-- 8. 添加/编辑物品弹窗（右上角圆形 × 关闭按钮 + 双模图标/裁剪照片切换） -->
   <div id="modalMask" onclick="closeModalOnBg(event)" class="fixed inset-0 bg-black/45 backdrop-blur-[1px] hidden items-end sm:items-center justify-center z-50 overscroll-none">
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-[420px] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 pt-4 pb-3 border-b border-zinc-100 flex items-center justify-between shrink-0">
@@ -226,7 +233,7 @@
       <div class="p-5 overflow-y-auto overscroll-contain flex-1">
         <!-- 照片上传与输入法符号双模选择器 -->
         <div class="mb-3.5">
-          <label class="block text-xs font-semibold text-zinc-500 mb-1.5">物品图片（上传照片，或用输入法输入任意 Emoji / 符号）</label>
+          <label class="block text-xs font-semibold text-zinc-500 mb-1.5">物品图片（上传照片可裁剪，或使用任意 Emoji / 符号）</label>
           <div class="flex items-start gap-3">
             <label for="photoInput" id="photoPreview" class="w-[60px] h-[60px] rounded-xl bg-zinc-100 border border-zinc-200 flex items-center justify-center text-[26px] overflow-hidden cursor-pointer shrink-0 transition-colors">
               🧥
@@ -276,6 +283,12 @@
           </div>
         </div>
 
+        <!-- 购入日期（可选） -->
+        <div class="mb-3.5">
+          <label class="block text-xs font-semibold text-zinc-500 mb-1.5">购入日期（可选）</label>
+          <input id="itemPurchaseDate" type="date" class="w-full h-10 px-3 rounded-xl border border-zinc-200 text-sm text-zinc-900 outline-none focus:border-zinc-900 transition bg-white" />
+        </div>
+
         <!-- 分类 -->
         <div class="mb-3.5">
           <label class="block text-xs font-semibold text-zinc-500 mb-1.5">所属分类</label>
@@ -291,8 +304,8 @@
           <label class="block text-xs font-semibold text-zinc-500 mb-1.5">适用季节</label>
           <div id="seasonSeg" class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
             <button type="button" class="seg-btn py-1.5 rounded-lg text-xs font-semibold bg-white text-zinc-900 shadow-2xs transition" data-season="all" onclick="selectSeason('all')">四季通用</button>
-            <button type="button" class="seg-btn py-1.5 rounded-lg text-xs font-medium text-zinc-500 transition" data-season="winter" onclick="selectSeason('winter')">冬季专属</button>
-            <button type="button" class="seg-btn py-1.5 rounded-lg text-xs font-medium text-zinc-500 transition" data-season="summer" onclick="selectSeason('summer')">夏季专属</button>
+            <button type="button" class="seg-btn py-1.5 rounded-lg text-xs font-medium text-zinc-500 transition" data-season="winter" onclick="selectSeason('winter')">冬季</button>
+            <button type="button" class="seg-btn py-1.5 rounded-lg text-xs font-medium text-zinc-500 transition" data-season="summer" onclick="selectSeason('summer')">夏季</button>
           </div>
         </div>
 
@@ -343,7 +356,7 @@
         <div class="border-t border-zinc-200 pt-3">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <div id="calSelectedDateLabel" class="text-[13.5px] font-bold text-zinc-900">12月3日 · 周四</div>
+              <div id="calSelectedDateLabel" class="text-[13.5px] font-bold text-zinc-900">12月4日 · 周五</div>
               <div id="calSelectedDateSummary" class="text-[11px] text-zinc-500">共 0 件 · 日均 ¥0.00</div>
             </div>
             <button type="button" onclick="openOutfitPicker(selectedCalDate, true)" class="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition">+ 记一件</button>
@@ -361,7 +374,7 @@
       <div class="px-4 pt-4 pb-2.5 border-b border-zinc-100 flex items-center justify-between shrink-0">
         <div>
           <h3 id="pickerModalTitle" class="text-[15.5px] font-bold text-zinc-900">编辑当日穿搭</h3>
-          <div id="pickerTargetDateReadable" class="text-[11px] text-zinc-400 mt-0.5">目标日期：今天 · 12月3日 · 周四</div>
+          <div id="pickerTargetDateReadable" class="text-[11px] text-zinc-400 mt-0.5">目标日期：今天 · 12月4日 · 周五</div>
         </div>
         <button type="button" onclick="closeOutfitPicker()" aria-label="完成" class="px-3 py-1 rounded-full bg-zinc-900 text-white text-xs font-semibold">完成</button>
       </div>
@@ -382,9 +395,11 @@
         <!-- 添加更多衣物筛选区 -->
         <div class="border-t border-zinc-100 pt-3">
           <div class="text-[11.5px] font-semibold text-zinc-500 mb-1.5">添加衣物到该日</div>
-          <div class="relative mb-2">
+          <div class="relative h-8.5 mb-2">
             <input id="pickerSearchInput" type="text" placeholder="搜名称、分类、备注..." oninput="renderOutfitPickerList()" class="w-full h-8.5 pl-3 pr-7 rounded-xl border border-zinc-200 bg-zinc-50 text-xs text-zinc-900 outline-none focus:bg-white focus:border-zinc-900 transition" />
-            <button id="pickerSearchClear" type="button" onclick="clearPickerSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center leading-none">✕</button>
+            <div id="pickerSearchClearWrap" class="hidden absolute inset-y-0 right-2 items-center">
+              <button id="pickerSearchClear" type="button" onclick="clearPickerSearch()" class="w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] flex items-center justify-center leading-none">✕</button>
+            </div>
           </div>
           <div id="pickerSeasonPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-1.5"></div>
           <div id="pickerCatPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-2.5"></div>
@@ -394,7 +409,7 @@
     </div>
   </div>
 
-  <!-- 11. 1:1 正方形交互式图片裁剪弹窗（支持单指拖动、双指捏合缩放、滑块精调与三分线辅助） -->
+  <!-- 11. 1:1 正方形交互式图片裁剪弹窗（支持单指拖动、双指捏合缩放、滑块精调、90度旋转与三分线辅助） -->
   <div id="cropModalMask" onclick="closeCropModalOnBg(event)" class="fixed inset-0 bg-black/75 backdrop-blur-[2px] hidden items-center justify-center z-[55] p-4 overscroll-none touch-none">
     <div onclick="event.stopPropagation()" class="bg-white w-full max-w-[380px] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
       <div class="px-4 pt-4 pb-2.5 border-b border-zinc-100 flex items-center justify-between">
@@ -402,7 +417,10 @@
           <h3 class="text-[15.5px] font-bold text-zinc-900">裁剪图片</h3>
           <p class="text-[11px] text-zinc-400 mt-0.5">拖动调整位置 · 双指或滑块缩放</p>
         </div>
-        <button type="button" onclick="resetCropTransform()" class="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-700 text-[11px] font-semibold transition">重置</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="rotateCropImage()" class="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-700 text-[11px] font-semibold transition">↻ 旋转</button>
+          <button type="button" onclick="resetCropTransform()" class="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-700 text-[11px] font-semibold transition">重置</button>
+        </div>
       </div>
 
       <div class="p-4 flex flex-col items-center">
@@ -421,7 +439,7 @@
         <!-- 缩放控制条 -->
         <div class="w-full max-w-[280px] flex items-center gap-2.5 mt-3.5 px-1">
           <span class="text-xs font-bold text-zinc-400 select-none">－</span>
-          <input id="cropZoomSlider" type="range" min="1" max="3.5" step="0.01" value="1" oninput="handleCropSliderZoom(this.value)" class="flex-1 accent-zinc-900 h-1.5 bg-zinc-200 rounded-lg cursor-pointer" />
+          <input id="cropZoomSlider" type="range" min="1" max="3" step="0.01" value="1" oninput="handleCropSliderZoom(this.value)" class="flex-1 accent-zinc-900 h-1.5 bg-zinc-200 rounded-lg cursor-pointer" />
           <span class="text-xs font-bold text-zinc-400 select-none">＋</span>
         </div>
 
@@ -478,6 +496,7 @@
     let cropImg = null;
     let cropBaseScale = 1;
     let cropZoom = 1;
+    let cropRotation = 0; // 0, 90, 180, 270
     let cropOffsetX = 0;
     let cropOffsetY = 0;
     let cropIsDragging = false;
@@ -765,6 +784,7 @@
               icon: it.icon || categoryEmoji[it.category] || '📦',
               photoBg: it.photoBg || 'white',
               note: it.note || '',
+              purchaseDate: it.purchaseDate || '',
               historyDates: hist
             };
             syncItemFromHistory(normalized);
@@ -790,6 +810,7 @@
             photo: '',
             photoBg: 'white',
             note: '送专业干洗，配米白高领毛衣',
+            purchaseDate: offsetDateStr(-45),
             historyDates: [fiveDaysAgo, today],
             lastUsedTs: now,
             lastUsedDate: today
@@ -805,6 +826,7 @@
             photo: '',
             photoBg: 'white',
             note: 'M码 · 贴身穿柔软不扎',
+            purchaseDate: offsetDateStr(-60),
             historyDates: [yesterday, today],
             lastUsedTs: now,
             lastUsedDate: today
@@ -820,6 +842,7 @@
             photo: '',
             photoBg: 'white',
             note: '38码 · 通勤暴走不累脚',
+            purchaseDate: offsetDateStr(-90),
             historyDates: [offsetDateStr(-26)],
             lastUsedTs: now - 26 * DAY_MS,
             lastUsedDate: offsetDateStr(-26)
@@ -835,6 +858,7 @@
             photo: '',
             photoBg: 'white',
             note: '磁吸翻盖 · 秋冬搭配神器',
+            purchaseDate: offsetDateStr(-120),
             historyDates: [yesterday],
             lastUsedTs: now - 1 * DAY_MS,
             lastUsedDate: yesterday
@@ -850,6 +874,7 @@
             photo: '',
             photoBg: 'white',
             note: 'L码 · 垂感好显腿直',
+            purchaseDate: offsetDateStr(-55),
             historyDates: [offsetDateStr(-39)],
             lastUsedTs: now - 39 * DAY_MS,
             lastUsedDate: offsetDateStr(-39)
@@ -865,6 +890,7 @@
             photo: '',
             photoBg: 'white',
             note: '机洗套洗衣袋防领口变形',
+            purchaseDate: offsetDateStr(-180),
             historyDates: [offsetDateStr(-115)],
             lastUsedTs: now - 115 * DAY_MS,
             lastUsedDate: offsetDateStr(-115)
@@ -997,8 +1023,8 @@
 
       const scrollableSeasons = [
         { key: 'universal', label: '四季通用' },
-        { key: 'winter', label: '冬季专属' },
-        { key: 'summer', label: '夏季专属' }
+        { key: 'winter', label: '冬季' },
+        { key: 'summer', label: '夏季' }
       ];
 
       seasonEl.innerHTML = scrollableSeasons.map(s => {
@@ -1023,13 +1049,15 @@
     function handleSearch() {
       const input = document.getElementById('searchInput');
       searchQuery = input.value.trim().toLowerCase();
-      const clearBtn = document.getElementById('searchClear');
-      if (searchQuery) {
-        clearBtn.classList.remove('hidden');
-        clearBtn.classList.add('flex');
-      } else {
-        clearBtn.classList.add('hidden');
-        clearBtn.classList.remove('flex');
+      const clearWrap = document.getElementById('searchClearWrap');
+      if (clearWrap) {
+        if (searchQuery) {
+          clearWrap.classList.remove('hidden');
+          clearWrap.classList.add('flex');
+        } else {
+          clearWrap.classList.add('hidden');
+          clearWrap.classList.remove('flex');
+        }
       }
       render();
     }
@@ -1037,9 +1065,11 @@
     function clearSearch() {
       document.getElementById('searchInput').value = '';
       searchQuery = '';
-      const clearBtn = document.getElementById('searchClear');
-      clearBtn.classList.add('hidden');
-      clearBtn.classList.remove('flex');
+      const clearWrap = document.getElementById('searchClearWrap');
+      if (clearWrap) {
+        clearWrap.classList.add('hidden');
+        clearWrap.classList.remove('flex');
+      }
       render();
     }
 
@@ -1067,7 +1097,7 @@
       const searchInput = document.getElementById('searchInput');
       if (!searchInput) return;
       if (viewMode === 'schedule') {
-        searchInput.placeholder = '搜日程：衣物名称、分类或日期（如 12月3日）...';
+        searchInput.placeholder = '搜日程：衣物名称、分类或日期（如 12月4日）...';
       } else {
         searchInput.placeholder = '搜索衣物名称、分类或备注...';
       }
@@ -1179,7 +1209,7 @@
         modeHeaderBar.innerHTML = `
           <div class="bg-zinc-900 text-white rounded-2xl px-3.5 py-2 flex items-center justify-between">
             <span class="text-[12px] font-semibold">按闲置天数排序</span>
-            <button type="button" onclick="toggleDustyFilterMode()" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded-full font-medium transition">退出排序</button>
+            <button type="button" onclick="toggleDustyFilterMode()" class="text-[11px] bg-white/15 hover:bg-white/25 px-2.5 py-0.5 rounded-full font-medium transition">退出筛选</button>
           </div>
         `;
       } else {
@@ -1652,7 +1682,11 @@
       }
 
       document.getElementById('pickerSearchInput').value = '';
-      document.getElementById('pickerSearchClear').classList.add('hidden');
+      const pickerClearWrap = document.getElementById('pickerSearchClearWrap');
+      if (pickerClearWrap) {
+        pickerClearWrap.classList.add('hidden');
+        pickerClearWrap.classList.remove('flex');
+      }
       updatePickerDateSubtitle();
 
       const mask = document.getElementById('pickerModalMask');
@@ -1696,7 +1730,11 @@
 
     function clearPickerSearch() {
       document.getElementById('pickerSearchInput').value = '';
-      document.getElementById('pickerSearchClear').classList.add('hidden');
+      const clearWrap = document.getElementById('pickerSearchClearWrap');
+      if (clearWrap) {
+        clearWrap.classList.add('hidden');
+        clearWrap.classList.remove('flex');
+      }
       renderOutfitPickerList();
     }
 
@@ -1763,8 +1801,8 @@
       const seasons = [
         { key: 'all', label: '全部季节' },
         { key: 'universal', label: '四季通用' },
-        { key: 'winter', label: '冬季专属' },
-        { key: 'summer', label: '夏季专属' }
+        { key: 'winter', label: '冬季' },
+        { key: 'summer', label: '夏季' }
       ];
       sEl.innerHTML = seasons.map(s => `<button type="button" class="${pickerSeasonFilter === s.key ? pillActive : pillNormal}" onclick="setPickerSeasonFilter('${s.key}')">${s.label}</button>`).join('');
 
@@ -1777,13 +1815,15 @@
 
     function renderOutfitPickerList() {
       const q = document.getElementById('pickerSearchInput').value.trim().toLowerCase();
-      const clearBtn = document.getElementById('pickerSearchClear');
-      if (q) {
-        clearBtn.classList.remove('hidden');
-        clearBtn.classList.add('flex');
-      } else {
-        clearBtn.classList.add('hidden');
-        clearBtn.classList.remove('flex');
+      const clearWrap = document.getElementById('pickerSearchClearWrap');
+      if (clearWrap) {
+        if (q) {
+          clearWrap.classList.remove('hidden');
+          clearWrap.classList.add('flex');
+        } else {
+          clearWrap.classList.add('hidden');
+          clearWrap.classList.remove('flex');
+        }
       }
 
       const matched = items.filter(it => {
@@ -2083,6 +2123,7 @@
         document.getElementById('itemName').value = item.name;
         document.getElementById('itemPrice').value = item.price;
         document.getElementById('itemCount').value = item.count;
+        document.getElementById('itemPurchaseDate').value = item.purchaseDate || '';
         document.getElementById('itemNote').value = item.note || '';
         selectedCategory = item.category || '上衣';
         if (!DEFAULT_CATEGORIES.includes(selectedCategory) && !customCategories.includes(selectedCategory)) {
@@ -2100,6 +2141,7 @@
         document.getElementById('itemName').value = '';
         document.getElementById('itemPrice').value = '';
         document.getElementById('itemCount').value = '0';
+        document.getElementById('itemPurchaseDate').value = todayStr();
         document.getElementById('itemNote').value = '';
         selectedCategory = '上衣';
         selectSeason('all');
@@ -2193,10 +2235,32 @@
       return vp ? (vp.clientWidth || 280) : 280;
     }
 
+    function getRotatedImageDims() {
+      if (!cropImg) return { w: 1, h: 1 };
+      const isSwapped = cropRotation % 180 !== 0;
+      return {
+        w: isSwapped ? cropImg.height : cropImg.width,
+        h: isSwapped ? cropImg.width : cropImg.height
+      };
+    }
+
+    function rotateCropImage() {
+      if (!cropImg) return;
+      cropRotation = (cropRotation + 90) % 360;
+      const size = getCropViewportSize();
+      const dims = getRotatedImageDims();
+      cropBaseScale = Math.max(size / dims.w, size / dims.h);
+      cropOffsetX = 0;
+      cropOffsetY = 0;
+      drawCropCanvas();
+    }
+
     function resetCropTransform() {
       if (!cropImg) return;
+      cropRotation = 0;
       const size = getCropViewportSize();
-      cropBaseScale = Math.max(size / cropImg.width, size / cropImg.height);
+      const dims = getRotatedImageDims();
+      cropBaseScale = Math.max(size / dims.w, size / dims.h);
       cropZoom = 1;
       cropOffsetX = 0;
       cropOffsetY = 0;
@@ -2208,9 +2272,10 @@
     function clampCropOffsets() {
       if (!cropImg) return;
       const size = getCropViewportSize();
+      const dims = getRotatedImageDims();
       const totalScale = cropBaseScale * cropZoom;
-      const drawnW = cropImg.width * totalScale;
-      const drawnH = cropImg.height * totalScale;
+      const drawnW = dims.w * totalScale;
+      const drawnH = dims.h * totalScale;
       const maxOffsetX = Math.max(0, (drawnW - size) / 2);
       const maxOffsetY = Math.max(0, (drawnH - size) / 2);
       cropOffsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, cropOffsetX));
@@ -2218,9 +2283,31 @@
     }
 
     function handleCropSliderZoom(val) {
-      cropZoom = Math.max(1, Math.min(3.5, parseFloat(val) || 1));
+      cropZoom = Math.max(1, Math.min(3, parseFloat(val) || 1));
       clampCropOffsets();
       drawCropCanvas();
+    }
+
+    function renderCroppedToContext(ctx, targetSize) {
+      const vpSize = getCropViewportSize();
+      const ratio = targetSize / vpSize;
+      clampCropOffsets();
+      const totalScale = cropBaseScale * cropZoom * ratio;
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetSize, targetSize);
+
+      const cx = targetSize / 2 + cropOffsetX * ratio;
+      const cy = targetSize / 2 + cropOffsetY * ratio;
+      ctx.translate(cx, cy);
+      ctx.rotate((cropRotation * Math.PI) / 180);
+      ctx.scale(totalScale, totalScale);
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cropImg, -cropImg.width / 2, -cropImg.height / 2);
+      ctx.restore();
     }
 
     function drawCropCanvas() {
@@ -2232,22 +2319,7 @@
       canvas.height = size * dpr;
 
       const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(0, 0, size, size);
-
-      clampCropOffsets();
-      const totalScale = cropBaseScale * cropZoom;
-      const drawnW = cropImg.width * totalScale;
-      const drawnH = cropImg.height * totalScale;
-      const dx = (size - drawnW) / 2 + cropOffsetX;
-      const dy = (size - drawnH) / 2 + cropOffsetY;
-
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(cropImg, dx, dy, drawnW, drawnH);
-      ctx.restore();
+      renderCroppedToContext(ctx, size * dpr);
     }
 
     function getTouchDistance(t1, t2) {
@@ -2284,7 +2356,7 @@
       vp.addEventListener('wheel', (e) => {
         e.preventDefault();
         const delta = -e.deltaY * 0.0015;
-        cropZoom = Math.max(1, Math.min(3.5, cropZoom + delta));
+        cropZoom = Math.max(1, Math.min(3, cropZoom + delta));
         const slider = document.getElementById('cropZoomSlider');
         if (slider) slider.value = cropZoom.toFixed(2);
         drawCropCanvas();
@@ -2313,7 +2385,7 @@
         } else if (e.touches.length === 2 && cropPinchStartDist > 0) {
           const dist = getTouchDistance(e.touches[0], e.touches[1]);
           const ratio = dist / cropPinchStartDist;
-          cropZoom = Math.max(1, Math.min(3.5, cropPinchStartZoom * ratio));
+          cropZoom = Math.max(1, Math.min(3, cropPinchStartZoom * ratio));
           const slider = document.getElementById('cropZoomSlider');
           if (slider) slider.value = cropZoom.toFixed(2);
           drawCropCanvas();
@@ -2334,27 +2406,13 @@
 
     function confirmCropImage() {
       if (!cropImg) return;
-      const vpSize = getCropViewportSize();
-      const outSize = 320;
+      const outSize = 360;
       const outCanvas = document.createElement('canvas');
       outCanvas.width = outSize;
       outCanvas.height = outSize;
 
       const ctx = outCanvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, outSize, outSize);
-
-      clampCropOffsets();
-      const totalScale = cropBaseScale * cropZoom;
-      const drawnW = cropImg.width * totalScale;
-      const drawnH = cropImg.height * totalScale;
-      const dx = (vpSize - drawnW) / 2 + cropOffsetX;
-      const dy = (vpSize - drawnH) / 2 + cropOffsetY;
-      const ratio = outSize / vpSize;
-
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(cropImg, dx * ratio, dy * ratio, drawnW * ratio, drawnH * ratio);
+      renderCroppedToContext(ctx, outSize);
 
       currentPhotoBase64 = outCanvas.toDataURL('image/jpeg', 0.84);
       if (!selectedPhotoBg) selectedPhotoBg = 'white';
@@ -2367,6 +2425,7 @@
       const name = document.getElementById('itemName').value.trim();
       const price = parseFloat(document.getElementById('itemPrice').value);
       const count = Math.max(0, parseInt(document.getElementById('itemCount').value || '0', 10));
+      const purchaseDate = document.getElementById('itemPurchaseDate').value || '';
       const note = document.getElementById('itemNote').value.trim();
 
       if (!name || isNaN(price) || price < 0) {
@@ -2381,6 +2440,7 @@
             name,
             price,
             count,
+            purchaseDate,
             category: selectedCategory,
             season: selectedSeason,
             icon: selectedIcon || '📦',
@@ -2398,6 +2458,7 @@
           name,
           price,
           count,
+          purchaseDate,
           category: selectedCategory,
           season: selectedSeason,
           icon: selectedIcon || '📦',
