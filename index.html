@@ -129,12 +129,12 @@
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
         <input id="searchInput" type="text" placeholder="搜索衣物名称、分类或备注..." oninput="handleSearch()" class="w-full h-9 pl-9 pr-8 rounded-full border border-zinc-200 bg-white text-[13px] text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-zinc-900 transition" />
-        <button id="searchClear" type="button" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-zinc-200 text-zinc-600 text-[10px] items-center justify-center leading-none">✕</button>
-      </div>
-
-      <!-- 4. 双行组合筛选栏（日程模式下隐藏；第二行“全部类别”固定在左侧且无右竖线） -->
+      <!-- 4. 双行组合筛选栏（日程模式下隐藏；“全部季节”与“全部类别”均固定在左侧且无右竖线） -->
       <div id="filterSection" class="flex flex-col gap-1.5 mb-3">
-        <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <div class="flex items-center gap-1.5 w-full">
+          <div id="fixedAllSeasonWrap" class="shrink-0"></div>
+          <div id="seasonFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0"></div>
+        </div>
         <div class="flex items-center gap-1.5 w-full">
           <div id="fixedAllCatWrap" class="shrink-0"></div>
           <div id="catFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1 min-w-0"></div>
@@ -238,6 +238,7 @@
                   📷 拍照/相册
                 </button>
                 <input id="customSymbolInput" type="text" maxlength="4" placeholder="输入法填符号" oninput="handleCustomSymbolInput()" class="w-[104px] h-8 px-2 rounded-lg border border-zinc-200 text-xs text-center text-zinc-900 outline-none focus:border-zinc-900 transition" />
+                <button type="button" id="recropPhotoBtn" onclick="openCropModalWithCurrent()" class="hidden text-[11px] font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/80 px-2 py-1 rounded-md transition">裁剪</button>
                 <button type="button" id="clearPhotoBtn" onclick="clearPhoto()" class="hidden text-[11px] text-zinc-500 underline px-1">用回符号</button>
               </div>
               <div id="photoBgSelector" class="hidden items-center gap-1.5 py-0.5">
@@ -393,6 +394,46 @@
     </div>
   </div>
 
+  <!-- 11. 1:1 正方形交互式图片裁剪弹窗（支持单指拖动、双指捏合缩放、滑块精调与三分线辅助） -->
+  <div id="cropModalMask" onclick="closeCropModalOnBg(event)" class="fixed inset-0 bg-black/75 backdrop-blur-[2px] hidden items-center justify-center z-[55] p-4 overscroll-none touch-none">
+    <div onclick="event.stopPropagation()" class="bg-white w-full max-w-[380px] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+      <div class="px-4 pt-4 pb-2.5 border-b border-zinc-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-[15.5px] font-bold text-zinc-900">裁剪图片</h3>
+          <p class="text-[11px] text-zinc-400 mt-0.5">拖动调整位置 · 双指或滑块缩放</p>
+        </div>
+        <button type="button" onclick="resetCropTransform()" class="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-700 text-[11px] font-semibold transition">重置</button>
+      </div>
+
+      <div class="p-4 flex flex-col items-center">
+        <!-- 1:1 裁剪交互画布 -->
+        <div id="cropViewport" class="relative w-full max-w-[280px] aspect-square rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-200 shadow-inner select-none touch-none cursor-grab active:cursor-grabbing">
+          <canvas id="cropCanvas" class="w-full h-full block"></canvas>
+          <!-- 三分线辅助网格与白色内框 -->
+          <div class="pointer-events-none absolute inset-0 border-2 border-white/85 rounded-2xl">
+            <div class="absolute inset-y-0 left-1/3 w-px bg-white/30"></div>
+            <div class="absolute inset-y-0 left-2/3 w-px bg-white/30"></div>
+            <div class="absolute inset-x-0 top-1/3 h-px bg-white/30"></div>
+            <div class="absolute inset-x-0 top-2/3 h-px bg-white/30"></div>
+          </div>
+        </div>
+
+        <!-- 缩放控制条 -->
+        <div class="w-full max-w-[280px] flex items-center gap-2.5 mt-3.5 px-1">
+          <span class="text-xs font-bold text-zinc-400 select-none">－</span>
+          <input id="cropZoomSlider" type="range" min="1" max="3.5" step="0.01" value="1" oninput="handleCropSliderZoom(this.value)" class="flex-1 accent-zinc-900 h-1.5 bg-zinc-200 rounded-lg cursor-pointer" />
+          <span class="text-xs font-bold text-zinc-400 select-none">＋</span>
+        </div>
+
+        <!-- 底部操作按钮 -->
+        <div class="w-full flex items-center gap-2.5 mt-4">
+          <button type="button" onclick="closeCropModal()" class="flex-1 h-10 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-semibold transition">取消</button>
+          <button type="button" onclick="confirmCropImage()" class="flex-1 h-10 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shadow-2xs transition">确认裁剪</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 轻提示 Toast -->
   <div id="toast" class="fixed bottom-[76px] left-1/2 -translate-x-1/2 bg-zinc-900/90 text-white px-4 py-2 rounded-full text-xs z-[60] opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap"></div>
 
@@ -426,11 +467,25 @@
 
     let editingId = null;
     let currentPhotoBase64 = '';
+    let originalPhotoDataUrl = '';
     let selectedPhotoBg = 'white';
     let selectedIcon = '🧥';
     let selectedCategory = '上衣';
     let selectedSeason = 'all';
     let lockedScrollY = 0;
+
+    // 交互式图片裁剪器状态
+    let cropImg = null;
+    let cropBaseScale = 1;
+    let cropZoom = 1;
+    let cropOffsetX = 0;
+    let cropOffsetY = 0;
+    let cropIsDragging = false;
+    let cropDragStartX = 0;
+    let cropDragStartY = 0;
+    let cropPinchStartDist = 0;
+    let cropPinchStartZoom = 1;
+    let cropEventsBound = false;
 
     // 当前会话内刚刚点击 +1 的快照栈（用于显示并执行精准 -1 撤回）
     const undoSnapshots = {};
@@ -569,7 +624,8 @@
       const pickerOpen = !document.getElementById('pickerModalMask').classList.contains('hidden');
       const modalOpen = !document.getElementById('modalMask').classList.contains('hidden');
       const settingsOpen = !document.getElementById('settingsModalMask').classList.contains('hidden');
-      const anyOpen = calOpen || pickerOpen || modalOpen || settingsOpen;
+      const cropOpen = !document.getElementById('cropModalMask').classList.contains('hidden');
+      const anyOpen = calOpen || pickerOpen || modalOpen || settingsOpen || cropOpen;
 
       if (anyOpen) {
         if (document.body.style.position !== 'fixed') {
@@ -601,6 +657,11 @@
     }
 
     function handleTopLayerBack() {
+      const cropMask = document.getElementById('cropModalMask');
+      if (cropMask && !cropMask.classList.contains('hidden')) {
+        closeCropModal();
+        return true;
+      }
       const pickerMask = document.getElementById('pickerModalMask');
       if (pickerMask && !pickerMask.classList.contains('hidden')) {
         closeOutfitPicker();
@@ -922,27 +983,30 @@
     }
 
     function renderFilterBars() {
+      const fixedSeasonEl = document.getElementById('fixedAllSeasonWrap');
       const seasonEl = document.getElementById('seasonFilterPills');
       const fixedCatEl = document.getElementById('fixedAllCatWrap');
       const catEl = document.getElementById('catFilterPills');
-      if (!seasonEl || !fixedCatEl || !catEl) return;
+      if (!fixedSeasonEl || !seasonEl || !fixedCatEl || !catEl) return;
 
       const pillActive = 'shrink-0 px-3 py-1.5 rounded-full text-[12px] leading-none font-semibold bg-zinc-900 text-white border border-zinc-900 transition';
       const pillNormal = 'shrink-0 px-3 py-1.5 rounded-full text-[12px] leading-none font-medium bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-50 transition';
 
-      const seasons = [
-        { key: 'all', label: '全部季节' },
+      // 第一行左侧固定“全部季节”，右侧无竖线分割
+      fixedSeasonEl.innerHTML = `<button type="button" class="${currentSeasonFilter === 'all' ? pillActive : pillNormal}" onclick="setSeasonFilter('all')">全部季节</button>`;
+
+      const scrollableSeasons = [
         { key: 'universal', label: '四季通用' },
         { key: 'winter', label: '冬季专属' },
         { key: 'summer', label: '夏季专属' }
       ];
 
-      seasonEl.innerHTML = seasons.map(s => {
+      seasonEl.innerHTML = scrollableSeasons.map(s => {
         const active = currentSeasonFilter === s.key;
         return `<button type="button" class="${active ? pillActive : pillNormal}" onclick="setSeasonFilter('${s.key}')">${s.label}</button>`;
       }).join('');
 
-      // 左侧固定“全部类别”，右侧无竖线分割
+      // 第二行左侧固定“全部类别”，右侧无竖线分割
       fixedCatEl.innerHTML = `<button type="button" class="${currentCatFilter === 'all' ? pillActive : pillNormal}" onclick="setCatFilter('all')">全部类别</button>`;
 
       const allCats = [...DEFAULT_CATEGORIES, ...customCategories];
@@ -1873,6 +1937,7 @@
     function selectIcon(ic) {
       selectedIcon = ic;
       currentPhotoBase64 = '';
+      originalPhotoDataUrl = '';
       document.getElementById('photoInput').value = '';
       document.getElementById('customSymbolInput').value = ic;
       updateMediaPreview();
@@ -1883,6 +1948,7 @@
       if (val) {
         selectedIcon = val;
         currentPhotoBase64 = '';
+        originalPhotoDataUrl = '';
         document.getElementById('photoInput').value = '';
         updateMediaPreview();
       }
@@ -1896,6 +1962,7 @@
     function updateMediaPreview() {
       const preview = document.getElementById('photoPreview');
       const clearBtn = document.getElementById('clearPhotoBtn');
+      const recropBtn = document.getElementById('recropPhotoBtn');
       const bgSelector = document.getElementById('photoBgSelector');
 
       preview.classList.remove('bg-zinc-100', 'bg-white', 'bg-zinc-200', 'bg-zinc-900');
@@ -1904,6 +1971,7 @@
         preview.classList.add(getPhotoBgClass(selectedPhotoBg));
         preview.innerHTML = `<img src="${currentPhotoBase64}" class="w-full h-full object-cover" />`;
         clearBtn.classList.remove('hidden');
+        if (recropBtn) recropBtn.classList.remove('hidden');
         if (bgSelector) {
           bgSelector.classList.remove('hidden');
           bgSelector.classList.add('flex');
@@ -1918,6 +1986,7 @@
         preview.classList.add('bg-zinc-100');
         preview.textContent = selectedIcon || '📦';
         clearBtn.classList.add('hidden');
+        if (recropBtn) recropBtn.classList.add('hidden');
         if (bgSelector) {
           bgSelector.classList.add('hidden');
           bgSelector.classList.remove('flex');
@@ -2021,6 +2090,7 @@
         }
         selectSeason(item.season || 'all');
         currentPhotoBase64 = item.photo || '';
+        originalPhotoDataUrl = item.photo || '';
         selectedPhotoBg = item.photoBg || 'white';
         selectedIcon = item.icon || categoryEmoji[selectedCategory] || '📦';
         document.getElementById('customSymbolInput').value = currentPhotoBase64 ? '' : selectedIcon;
@@ -2034,6 +2104,7 @@
         selectedCategory = '上衣';
         selectSeason('all');
         currentPhotoBase64 = '';
+        originalPhotoDataUrl = '';
         selectedPhotoBg = 'white';
         selectedIcon = '👕';
         document.getElementById('customSymbolInput').value = '👕';
@@ -2065,6 +2136,7 @@
 
     function clearPhoto() {
       currentPhotoBase64 = '';
+      originalPhotoDataUrl = '';
       document.getElementById('photoInput').value = '';
       updateMediaPreview();
     }
@@ -2072,30 +2144,223 @@
     function handlePhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const isTransparentType = file.type === 'image/png' || file.type === 'image/webp' || file.type === 'image/gif';
       const reader = new FileReader();
       reader.onload = function(evt) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const size = 200;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext('2d');
-          ctx.clearRect(0, 0, size, size);
-          const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          currentPhotoBase64 = isTransparentType
-            ? canvas.toDataURL('image/png')
-            : canvas.toDataURL('image/jpeg', 0.78);
-          if (!selectedPhotoBg) selectedPhotoBg = 'white';
-          updateMediaPreview();
-        };
-        img.src = evt.target.result;
+        originalPhotoDataUrl = evt.target.result;
+        openCropModal(originalPhotoDataUrl);
       };
       reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function openCropModalWithCurrent() {
+      const src = originalPhotoDataUrl || currentPhotoBase64;
+      if (src) openCropModal(src);
+    }
+
+    function openCropModal(dataUrl) {
+      const img = new Image();
+      img.onload = function() {
+        cropImg = img;
+        const mask = document.getElementById('cropModalMask');
+        if (mask.classList.contains('hidden')) {
+          pushNavState('crop');
+        }
+        mask.classList.remove('hidden');
+        mask.classList.add('flex');
+        updateBodyScrollLock();
+        bindCropCanvasEvents();
+        resetCropTransform();
+      };
+      img.src = dataUrl;
+    }
+
+    function closeCropModal() {
+      const mask = document.getElementById('cropModalMask');
+      mask.classList.add('hidden');
+      mask.classList.remove('flex');
+      updateBodyScrollLock();
+    }
+
+    function closeCropModalOnBg(e) {
+      if (e.target.id === 'cropModalMask') {
+        closeCropModal();
+      }
+    }
+
+    function getCropViewportSize() {
+      const vp = document.getElementById('cropViewport');
+      return vp ? (vp.clientWidth || 280) : 280;
+    }
+
+    function resetCropTransform() {
+      if (!cropImg) return;
+      const size = getCropViewportSize();
+      cropBaseScale = Math.max(size / cropImg.width, size / cropImg.height);
+      cropZoom = 1;
+      cropOffsetX = 0;
+      cropOffsetY = 0;
+      const slider = document.getElementById('cropZoomSlider');
+      if (slider) slider.value = '1';
+      drawCropCanvas();
+    }
+
+    function clampCropOffsets() {
+      if (!cropImg) return;
+      const size = getCropViewportSize();
+      const totalScale = cropBaseScale * cropZoom;
+      const drawnW = cropImg.width * totalScale;
+      const drawnH = cropImg.height * totalScale;
+      const maxOffsetX = Math.max(0, (drawnW - size) / 2);
+      const maxOffsetY = Math.max(0, (drawnH - size) / 2);
+      cropOffsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, cropOffsetX));
+      cropOffsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, cropOffsetY));
+    }
+
+    function handleCropSliderZoom(val) {
+      cropZoom = Math.max(1, Math.min(3.5, parseFloat(val) || 1));
+      clampCropOffsets();
+      drawCropCanvas();
+    }
+
+    function drawCropCanvas() {
+      if (!cropImg) return;
+      const canvas = document.getElementById('cropCanvas');
+      const size = getCropViewportSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(0, 0, size, size);
+
+      clampCropOffsets();
+      const totalScale = cropBaseScale * cropZoom;
+      const drawnW = cropImg.width * totalScale;
+      const drawnH = cropImg.height * totalScale;
+      const dx = (size - drawnW) / 2 + cropOffsetX;
+      const dy = (size - drawnH) / 2 + cropOffsetY;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cropImg, dx, dy, drawnW, drawnH);
+      ctx.restore();
+    }
+
+    function getTouchDistance(t1, t2) {
+      const dx = t1.clientX - t2.clientX;
+      const dy = t1.clientY - t2.clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    function bindCropCanvasEvents() {
+      if (cropEventsBound) return;
+      cropEventsBound = true;
+      const vp = document.getElementById('cropViewport');
+      if (!vp) return;
+
+      // 鼠标拖拽与滚轮缩放
+      vp.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        cropIsDragging = true;
+        cropDragStartX = e.clientX - cropOffsetX;
+        cropDragStartY = e.clientY - cropOffsetY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!cropIsDragging) return;
+        cropOffsetX = e.clientX - cropDragStartX;
+        cropOffsetY = e.clientY - cropDragStartY;
+        drawCropCanvas();
+      });
+
+      window.addEventListener('mouseup', () => {
+        cropIsDragging = false;
+      });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = -e.deltaY * 0.0015;
+        cropZoom = Math.max(1, Math.min(3.5, cropZoom + delta));
+        const slider = document.getElementById('cropZoomSlider');
+        if (slider) slider.value = cropZoom.toFixed(2);
+        drawCropCanvas();
+      }, { passive: false });
+
+      // 触摸单指拖拽与双指捏合缩放
+      vp.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1) {
+          cropIsDragging = true;
+          cropDragStartX = e.touches[0].clientX - cropOffsetX;
+          cropDragStartY = e.touches[0].clientY - cropOffsetY;
+        } else if (e.touches.length === 2) {
+          cropIsDragging = false;
+          cropPinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+          cropPinchStartZoom = cropZoom;
+        }
+      }, { passive: false });
+
+      vp.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && cropIsDragging) {
+          cropOffsetX = e.touches[0].clientX - cropDragStartX;
+          cropOffsetY = e.touches[0].clientY - cropDragStartY;
+          drawCropCanvas();
+        } else if (e.touches.length === 2 && cropPinchStartDist > 0) {
+          const dist = getTouchDistance(e.touches[0], e.touches[1]);
+          const ratio = dist / cropPinchStartDist;
+          cropZoom = Math.max(1, Math.min(3.5, cropPinchStartZoom * ratio));
+          const slider = document.getElementById('cropZoomSlider');
+          if (slider) slider.value = cropZoom.toFixed(2);
+          drawCropCanvas();
+        }
+      }, { passive: false });
+
+      vp.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0) {
+          cropIsDragging = false;
+          cropPinchStartDist = 0;
+        } else if (e.touches.length === 1) {
+          cropIsDragging = true;
+          cropDragStartX = e.touches[0].clientX - cropOffsetX;
+          cropDragStartY = e.touches[0].clientY - cropOffsetY;
+        }
+      });
+    }
+
+    function confirmCropImage() {
+      if (!cropImg) return;
+      const vpSize = getCropViewportSize();
+      const outSize = 320;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = outSize;
+      outCanvas.height = outSize;
+
+      const ctx = outCanvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outSize, outSize);
+
+      clampCropOffsets();
+      const totalScale = cropBaseScale * cropZoom;
+      const drawnW = cropImg.width * totalScale;
+      const drawnH = cropImg.height * totalScale;
+      const dx = (vpSize - drawnW) / 2 + cropOffsetX;
+      const dy = (vpSize - drawnH) / 2 + cropOffsetY;
+      const ratio = outSize / vpSize;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cropImg, dx * ratio, dy * ratio, drawnW * ratio, drawnH * ratio);
+
+      currentPhotoBase64 = outCanvas.toDataURL('image/jpeg', 0.84);
+      if (!selectedPhotoBg) selectedPhotoBg = 'white';
+      updateMediaPreview();
+      closeCropModal();
+      showToast('图片已裁剪');
     }
 
     function saveItem() {
